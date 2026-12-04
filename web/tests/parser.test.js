@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { parseMarkdownQuestions, loadQuestionsFromFile } = require('../parser');
+const { ADVANCED_QUESTION_GROUPS } = require('../groups');
 const { createServer } = require('../server');
 
 const SOURCE_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap - Dap an.md');
@@ -60,15 +61,25 @@ describe('Markdown Answer Bank Parser', () => {
     }
   });
 
-  it('parses all 150 advanced questions cleanly with 5 chapter groups and balanced answers', () => {
+  it('parses all 120 advanced questions cleanly with 5 chapter groups, style rules, and balanced answers', () => {
     const result = loadQuestionsFromFile(ADVANCED_MD, { bankId: 'advanced' });
 
-    assert.equal(result.total, 150);
+    assert.equal(result.total, 120);
     assert.equal(result.bankId, 'advanced');
-    assert.equal(result.questions.length, 150);
+    assert.equal(result.questions.length, 120);
     assert.equal(result.sourceFile, 'IOT - On tap nang cao - Dap an.md');
 
     const dist = { A: 0, B: 0, C: 0, D: 0 };
+    let longestCorrectCount = 0;
+    const stripInlineCode = (str) => String(str || '').replace(/`[^`]*`/g, '');
+    const slideOrChapterRe = /\b(?:Slide\s*\d+|Chương\s*\d+)\b/i;
+    const hardcodedLetterRe = /\b(?:phương án|đáp án|lựa chọn|chọn)\s+[A-D]\b/i;
+
+    for (const grp of ADVANCED_QUESTION_GROUPS) {
+      assert.ok(!grp.name.includes('&'), `Unexpected '&' in group name: ${grp.name}`);
+      assert.ok(!grp.shortName.includes('&'), `Unexpected '&' in group shortName: ${grp.shortName}`);
+      assert.ok(!grp.description.includes('&'), `Unexpected '&' in group description: ${grp.description}`);
+    }
 
     result.questions.forEach((q, idx) => {
       assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
@@ -76,11 +87,19 @@ describe('Markdown Answer Bank Parser', () => {
       assert.ok(!q.question.includes('## '), `Heading leaked into Q${q.id}`);
       assert.ok(!q.question.includes('Giải thích'), `Explanation leaked into stem Q${q.id}`);
       assert.ok(!q.question.includes('\n>'), `Blockquote leaked into stem Q${q.id}`);
+      assert.ok(!slideOrChapterRe.test(q.question), `Slide/chapter reference in Q${q.id} stem`);
+      assert.ok(!stripInlineCode(q.question).includes('&'), `Forbidden '&' in Q${q.id} stem`);
       assert.ok(
         typeof q.explanation === 'string' && q.explanation.length > 15,
         `Question ${q.id} should have non-empty explanation summary`
       );
       assert.ok(!q.explanation.includes('**'), `Leftover ** in Q${q.id} explanation summary`);
+      assert.ok(!slideOrChapterRe.test(q.explanation), `Slide/chapter reference in Q${q.id} summary`);
+      assert.ok(!stripInlineCode(q.explanation).includes('&'), `Forbidden '&' in Q${q.id} summary`);
+      assert.ok(
+        !hardcodedLetterRe.test(stripInlineCode(q.explanation)),
+        `Hardcoded option letter in Q${q.id} summary`
+      );
       assert.equal(q.options.length, 4, `Question ${q.id} should have 4 options`);
       assert.deepEqual(
         q.options.map((o) => o.label),
@@ -91,11 +110,13 @@ describe('Markdown Answer Bank Parser', () => {
       assert.ok(q.correctLabel, `Question ${q.id} should have correctLabel`);
       dist[q.correctLabel] += 1;
 
+      const lens = {};
       for (const opt of q.options) {
         assert.ok(opt.text.length > 0, `Question ${q.id} option ${opt.label} should not be empty`);
         assert.ok(!opt.text.includes('<span'), `Leftover <span in Q${q.id} ${opt.label}`);
         assert.ok(!opt.text.includes('</span>'), `Leftover </span> in Q${q.id} ${opt.label}`);
         assert.ok(!opt.text.includes('**'), `Leftover ** in Q${q.id} ${opt.label}`);
+        assert.ok(!stripInlineCode(opt.text).includes('&'), `Forbidden '&' in Q${q.id} ${opt.label}`);
         assert.ok(
           typeof opt.explanation === 'string' && opt.explanation.length > 10,
           `Question ${q.id} option ${opt.label} should have explanation`
@@ -104,15 +125,46 @@ describe('Markdown Answer Bank Parser', () => {
           !opt.explanation.includes('**'),
           `Leftover ** in Q${q.id} ${opt.label} explanation`
         );
+        assert.ok(
+          !slideOrChapterRe.test(opt.explanation),
+          `Slide/chapter reference in Q${q.id} ${opt.label} explanation`
+        );
+        assert.ok(
+          !stripInlineCode(opt.explanation).includes('&'),
+          `Forbidden '&' in Q${q.id} ${opt.label} explanation`
+        );
+        assert.ok(
+          !hardcodedLetterRe.test(stripInlineCode(opt.explanation)),
+          `Hardcoded option letter in Q${q.id} ${opt.label} explanation`
+        );
+        lens[opt.label] = opt.text.replace(/`/g, '').trim().length;
+      }
+
+      const correctLen = lens[q.correctLabel];
+      const wrongLens = ['A', 'B', 'C', 'D']
+        .filter((l) => l !== q.correctLabel)
+        .map((l) => lens[l]);
+      const avgWrong = wrongLens.reduce((a, b) => a + b, 0) / 3;
+      assert.ok(
+        correctLen / avgWrong <= 1.65,
+        `Q${q.id} correct/wrong length ratio ${(correctLen / avgWrong).toFixed(2)} exceeds 1.65`
+      );
+      if (correctLen > Math.max(...wrongLens)) {
+        longestCorrectCount += 1;
       }
     });
+
+    assert.ok(
+      longestCorrectCount / result.questions.length <= 0.4,
+      `Longest-option-is-correct rate ${(longestCorrectCount / result.questions.length).toFixed(2)} exceeds 0.40`
+    );
 
     // Cross-check raw Markdown (Đúng)/(Sai) tags against checkbox correctness
     const rawAdv = fs.readFileSync(ADVANCED_MD, 'utf8').replace(/^\uFEFF/, '');
     const rawBlocks = rawAdv
       .split(/\r?\n(?=###\s+Câu\s+\d+)/)
       .filter((b) => /^###\s+Câu\s+\d+/.test(b.trimStart()));
-    assert.equal(rawBlocks.length, 150);
+    assert.equal(rawBlocks.length, 120);
     rawBlocks.forEach((blk, idx) => {
       const q = result.questions[idx];
       const tagMatches = [...blk.matchAll(/^>\s*-\s*\*\*([A-D])\s*\((Đúng|Sai)\):\*\*/gm)];
@@ -122,17 +174,17 @@ describe('Markdown Answer Bank Parser', () => {
     });
 
     for (const letter of ['A', 'B', 'C', 'D']) {
-      assert.ok(dist[letter] >= 30, `Expected balanced count >= 30 for ${letter}, got ${dist[letter]}`);
+      assert.ok(dist[letter] >= 24, `Expected balanced count >= 24 for ${letter}, got ${dist[letter]}`);
     }
 
     assert.equal(result.groups.length, 5);
     assert.deepEqual(
       result.groups.map((g) => g.questionIds.length),
-      [30, 30, 45, 25, 20]
+      [20, 25, 35, 20, 20]
     );
     const groupedIds = result.groups.flatMap((g) => g.questionIds);
-    assert.equal(groupedIds.length, 150);
-    assert.equal(new Set(groupedIds).size, 150);
+    assert.equal(groupedIds.length, 120);
+    assert.equal(new Set(groupedIds).size, 120);
     for (const q of result.questions) {
       assert.ok(q.groupId && q.groupId.startsWith('adv-ch'), `Expected adv-ch* groupId on Q${q.id}`);
       assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
@@ -214,7 +266,7 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bData.banks[0].id, 'basic');
     assert.equal(bData.banks[0].total, 115);
     assert.equal(bData.banks[1].id, 'advanced');
-    assert.equal(bData.banks[1].total, 150);
+    assert.equal(bData.banks[1].total, 120);
     assert.equal(bData.banks[1].available, true);
 
     // 3. GET /api/questions (basic default + advanced + unknown 404)
@@ -232,8 +284,8 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(qAdvRes.status, 200);
     const qAdvData = await qAdvRes.json();
     assert.equal(qAdvData.bankId, 'advanced');
-    assert.equal(qAdvData.total, 150);
-    assert.equal(qAdvData.questions.length, 150);
+    assert.equal(qAdvData.total, 120);
+    assert.equal(qAdvData.questions.length, 120);
     assert.equal(qAdvData.groups.length, 5);
     assert.ok(qAdvData.questions[0].explanation && qAdvData.questions[0].explanation.length > 15);
     assert.ok(qAdvData.questions[0].options.every((opt) => opt.explanation && opt.explanation.length > 10));

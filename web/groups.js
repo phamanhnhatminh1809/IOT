@@ -72,48 +72,48 @@ function rangeIds(start, end) {
 }
 
 /**
- * 5-chapter knowledge-domain grouping covering all 150 questions in the advanced IoT bank.
+ * 5-chapter knowledge-domain grouping covering all 120 questions in the advanced IoT bank.
  */
 const ADVANCED_QUESTION_GROUPS = [
   {
     id: 'adv-ch1',
-    name: 'Chương 1: Tổng quan về IoT',
+    name: 'Chương 1: Tổng quan và kiến trúc hệ thống IoT',
     shortName: 'Ch.1: Tổng quan IoT',
     description:
-      'Định nghĩa IoT/IoE (Cisco), 4 yêu cầu cơ bản, 5 giai đoạn tiến hóa, kiến trúc Cloud/Fog/P2P & 4 tầng, cảm biến, Wearables, PAN–WAN và thách thức.',
-    questionIds: rangeIds(1, 30),
+      'Khái niệm IoT và IoE, yêu cầu cốt lõi, kiến trúc Cloud, Fog, Edge và phân tầng, vi điều khiển, máy tính nhúng, cảm biến và mạng PAN đến WAN.',
+    questionIds: rangeIds(1, 20),
   },
   {
     id: 'adv-ch2',
-    name: 'Chương 2: Hệ thống IoT và các công nghệ',
-    shortName: 'Ch.2: Truyền thông & Giao thức',
+    name: 'Chương 2: Công nghệ truyền thông và giao thức IoT',
+    shortName: 'Ch.2: Truyền thông và giao thức',
     description:
-      'AerCloud, thông số RFID/NFC/Bluetooth/WiFi/GSM, bảng so sánh CoAP/MQTT/HTTP/XMPP, Smart Locker HTTP Java, MQTT QoS 0–2 và AMQP RabbitMQ.',
-    questionIds: rangeIds(31, 60),
+      'Mô hình Data Push và Data Pull, chuẩn vô tuyến RFID, NFC, BLE, Wi-Fi, Zigbee, Z-Wave, mạng di động, so sánh CoAP, MQTT, HTTP, XMPP và AMQP.',
+    questionIds: rangeIds(21, 45),
   },
   {
     id: 'adv-ch3',
-    name: 'Chương 3: Lập trình IoT',
+    name: 'Chương 3: Lập trình thiết bị và dịch vụ IoT',
     shortName: 'Ch.3: Lập trình IoT',
     description:
-      'Arduino Uno (ATmega328), ESP32 & FreeRTOS, Raspberry Pi RPi.GPIO (BCM/BOARD, PWM, Interrupt), Flask Web Server, LAMP + BME280 và Thủy canh 5 Task.',
-    questionIds: rangeIds(61, 105),
+      'Arduino Uno, ESP32 và FreeRTOS, Raspberry Pi với RPi.GPIO (BCM, BOARD, PWM, Interrupt), dịch vụ web Flask và mô hình LAMP cùng cảm biến BME280.',
+    questionIds: rangeIds(46, 80),
   },
   {
     id: 'adv-ch4',
-    name: 'Chương 4: An toàn và Bảo mật IoT',
-    shortName: 'Ch.4: An toàn & Bảo mật',
+    name: 'Chương 4: An toàn và bảo mật IoT',
+    shortName: 'Ch.4: An toàn và bảo mật',
     description:
-      'Nguy cơ Capture/Disrupt/Manipulate, yêu cầu CIA + Authenticity, hạ tầng OWASP & 6 kịch bản tấn công, trọn bộ OWASP IoT Top 10 (I1–I10).',
-    questionIds: rangeIds(106, 130),
+      'Mối đe dọa Capture, Disrupt, Manipulate, yêu cầu bảo mật, kịch bản tấn công hạ tầng IoT và cơ chế phòng thủ theo khung OWASP.',
+    questionIds: rangeIds(81, 100),
   },
   {
     id: 'adv-ch5',
-    name: 'Chương 5: Xây dựng ứng dụng IoT',
+    name: 'Chương 5: Thiết kế và xây dựng ứng dụng IoT',
     shortName: 'Ch.5: Xây dựng ứng dụng',
     description:
-      'Quy trình PBL 5 bước, Smart Agriculture, BKAV SmartHome, Smart Grid (AMI, IEC 61850, Open FMB, MPPT, VPP), Giao thông (OBD II), Không khí & P7–P10.',
-    questionIds: rangeIds(131, 150),
+      'Quy trình thiết kế hệ thống, nông nghiệp thủy canh, nhà thông minh, Smart Grid (AMI, DMS, Microgrid, IEC 61850, OpenFMB), giao thông OBD-II và quan trắc không khí.',
+    questionIds: rangeIds(101, 120),
   },
 ];
 

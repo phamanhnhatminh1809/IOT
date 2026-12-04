@@ -94,8 +94,8 @@ function buildBankConfigs(options = {}) {
     },
     {
       id: 'advanced',
-      name: 'Ôn tập Nâng cao',
-      description: 'Ngân hàng 150 câu chuyên sâu theo 5 chương tài liệu docs/',
+      name: 'Ôn tập nâng cao',
+      description: 'Ngân hàng 120 câu hỏi chuyên sâu theo 5 chương kiến thức IoT',
       filePath: advancedQuestionsPath,
       statePath: advancedStatePath,
     },
