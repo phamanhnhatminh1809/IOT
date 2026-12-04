@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Trắc nghiệm IoT</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('iot_quiz_theme_v1');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Quản lý đề ôn">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">IoT</span>
+          <div>
+            <h1 class="brand-title">Ôn tập IoT</h1>
+            <p id="bank-count" class="brand-subtitle">Đang tải ngân hàng...</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Đóng danh sách đề">
+          ✕
+        </button>
+      </div>
+
+      <div class="bank-switcher-box" aria-label="Chọn bộ đề ôn tập">
+        <div class="sidebar-section-label bank-switcher-label">Bộ đề ôn tập</div>
+        <div id="bank-switcher" class="bank-switcher" role="tablist" aria-label="Chuyển đổi bộ đề"></div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="create-exam-btn" class="btn btn-primary btn-full" type="button">
+          + Tạo đề ôn mới
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Danh sách đề ôn</div>
+      <div id="exam-list" class="exam-list" role="list"></div>
+
+      <div class="sidebar-footer">
+        <button id="reset-all-exams-btn" class="btn btn-danger-outline btn-full" type="button">
+          Xóa dữ liệu mọi đề
+        </button>
+        <span id="save-status" class="save-status">Đang đồng bộ...</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Mở danh sách đề">
+            ☰
+          </button>
+          <div>
+            <div class="exam-title-row">
+              <h2 id="active-exam-name" class="active-exam-name">Đề ôn mặc định</h2>
+              <span id="active-exam-badge" class="badge">Thứ tự gốc</span>
+              <span id="active-exam-options-badge" class="badge badge-muted hidden">Trộn A-D</span>
+            </div>
+            <p id="active-exam-meta" class="active-exam-meta"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="segmented-control" role="group" aria-label="Chế độ hiển thị">
+            <button id="view-single-btn" class="segmented-btn active" type="button">Từng câu</button>
+            <button id="view-list-btn" class="segmented-btn" type="button">Danh sách</button>
+          </div>
+          <button id="jump-unanswered-btn" class="btn btn-accent" type="button" title="Lướt tới câu hỏi chưa trả lời đầu tiên">
+            ↳ Câu chưa làm
+          </button>
+          <button id="reset-exam-btn" class="btn btn-secondary" type="button">Làm lại đề</button>
+          <div class="segmented-control theme-switcher" role="group" aria-label="Chọn giao diện sáng hoặc tối">
+            <button id="theme-light-btn" class="segmented-btn active" data-theme-value="light" type="button" aria-pressed="true">☀️ Sáng</button>
+            <button id="theme-dark-btn" class="segmented-btn" data-theme-value="dark" type="button" aria-pressed="false">🌙 Tối</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats-panel" aria-label="Thống kê tiến trình">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Đã làm</span>
+            <strong id="stat-answered" class="stat-value">0 / 0</strong>
+          </div>
+          <div class="stat-card stat-correct">
+            <span class="stat-label">Câu đúng</span>
+            <strong id="stat-correct" class="stat-value">0 (0%)</strong>
+          </div>
+          <div class="stat-card stat-wrong">
+            <span class="stat-label">Câu sai</span>
+            <strong id="stat-wrong" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Chưa làm</span>
+            <strong id="stat-unanswered" class="stat-value">0</strong>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-correct-bar" class="progress-segment progress-correct" style="width: 0%"></div>
+          <div id="progress-wrong-bar" class="progress-segment progress-wrong" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Lọc câu hỏi">
+        <button class="filter-btn active" data-filter="all" type="button">
+          Tất cả <span id="filter-count-all" class="filter-count">0</span>
+        </button>
+        <button class="filter-btn" data-filter="unanswered" type="button">
+          Chưa làm <span id="filter-count-unanswered" class="filter-count">0</span>
+        </button>
+        <button class="filter-btn" data-filter="correct" type="button">
+          Câu đúng <span id="filter-count-correct" class="filter-count">0</span>
+        </button>
+        <button class="filter-btn" data-filter="wrong" type="button">
+          Câu sai <span id="filter-count-wrong" class="filter-count">0</span>
+        </button>
+      </section>
+
+      <section id="group-filter-bar" class="group-filter-bar hidden" aria-label="Lọc theo nhóm kiến thức"></section>
+
+      <section id="workspace-area" class="workspace-area">
+        <div id="loading-state" class="empty-state">Đang tải dữ liệu câu hỏi...</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Tạo đề ôn mới -->
+  <div id="create-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="create-modal-title">Tạo đề ôn mới</h3>
+        <button class="icon-btn modal-close" data-close-modal="create-modal" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="create-exam-form" class="modal-body">
+        <label class="field">
+          <span class="field-label">Tên đề ôn</span>
+          <input id="new-exam-name" class="input" type="text" maxlength="60" required />
+        </label>
+        <p class="modal-hint">
+          Đề ôn mới sẽ bao gồm <strong>toàn bộ câu hỏi</strong> trong ngân hàng với thứ tự câu hỏi được xáo trộn ngẫu nhiên.
+        </p>
+        <label class="checkbox-field">
+          <input id="shuffle-options-checkbox" type="checkbox" />
+          <span>Trộn luôn thứ tự đáp án A / B / C / D</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close-modal="create-modal" type="button">Hủy</button>
+          <button class="btn btn-primary" type="submit">Tạo đề ôn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Đổi tên đề ôn -->
+  <div id="rename-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="rename-modal-title">Đổi tên đề ôn</h3>
+        <button class="icon-btn modal-close" data-close-modal="rename-modal" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="rename-exam-form" class="modal-body">
+        <label class="field">
+          <span class="field-label">Tên mới</span>
+          <input id="rename-exam-input" class="input" type="text" maxlength="60" required />
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close-modal="rename-modal" type="button">Hủy</button>
+          <button class="btn btn-primary" type="submit">Lưu tên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Xác nhận -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title">Xác nhận</h3>
+        <button class="icon-btn modal-close" data-close-modal="confirm-modal" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="modal-hint"></p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close-modal="confirm-modal" type="button">Hủy</button>
+          <button id="confirm-modal-submit" class="btn btn-danger" type="button">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

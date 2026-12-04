@@ -1,0 +1,318 @@
+'use strict';
+
+const { describe, it, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { parseMarkdownQuestions, loadQuestionsFromFile } = require('../parser');
+const { createServer } = require('../server');
+
+const SOURCE_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap - Dap an.md');
+const ADVANCED_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap nang cao - Dap an.md');
+
+describe('Markdown Answer Bank Parser', () => {
+  it('parses all 115 questions cleanly without leftover HTML or markdown wrappers', () => {
+    const result = loadQuestionsFromFile(SOURCE_MD);
+
+    assert.equal(result.total, 115);
+    assert.equal(result.questions.length, 115);
+    assert.equal(result.sourceFile, 'IOT - On tap - Dap an.md');
+
+    result.questions.forEach((q, idx) => {
+      assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
+      assert.ok(q.question.length > 0, `Question ${q.id} text should not be empty`);
+      assert.equal(q.explanation, null, `Basic Q${q.id} should keep explanation null`);
+      assert.equal(q.options.length, 4, `Question ${q.id} should have 4 options`);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D'],
+        `Question ${q.id} option labels must be A..D`
+      );
+      assert.equal(q.correctLabels.length, 1, `Question ${q.id} should have 1 correct answer`);
+      assert.ok(q.correctLabel, `Question ${q.id} should have correctLabel`);
+
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Question ${q.id} option ${opt.label} should not be empty`);
+        assert.equal(opt.explanation, null, `Basic Q${q.id} ${opt.label} explanation should be null`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('</span>'), `Leftover </span> in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** in Q${q.id} ${opt.label}`);
+      }
+    });
+
+    const q112 = result.questions[111];
+    assert.ok(q112.question.includes('`PubSubClient.h`'));
+
+    const q115 = result.questions[114];
+    assert.ok(q115.question.includes('`{"temperature": 26.5}`'));
+    assert.equal(q115.options[0].text, '`ArduinoJson`');
+    assert.equal(q115.correctLabel, 'A');
+
+    // Verify 7 knowledge groups cover all 115 questions cleanly
+    assert.equal(result.groups.length, 7);
+    const groupedIds = result.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 115);
+    assert.equal(new Set(groupedIds).size, 115);
+    for (const q of result.questions) {
+      assert.ok(q.groupId, `Missing groupId on Q${q.id}`);
+      assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
+    }
+  });
+
+  it('parses all 150 advanced questions cleanly with 5 chapter groups and balanced answers', () => {
+    const result = loadQuestionsFromFile(ADVANCED_MD, { bankId: 'advanced' });
+
+    assert.equal(result.total, 150);
+    assert.equal(result.bankId, 'advanced');
+    assert.equal(result.questions.length, 150);
+    assert.equal(result.sourceFile, 'IOT - On tap nang cao - Dap an.md');
+
+    const dist = { A: 0, B: 0, C: 0, D: 0 };
+
+    result.questions.forEach((q, idx) => {
+      assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
+      assert.ok(q.question.length > 15, `Question ${q.id} text should not be too short`);
+      assert.ok(!q.question.includes('## '), `Heading leaked into Q${q.id}`);
+      assert.ok(!q.question.includes('Giải thích'), `Explanation leaked into stem Q${q.id}`);
+      assert.ok(!q.question.includes('\n>'), `Blockquote leaked into stem Q${q.id}`);
+      assert.ok(
+        typeof q.explanation === 'string' && q.explanation.length > 15,
+        `Question ${q.id} should have non-empty explanation summary`
+      );
+      assert.ok(!q.explanation.includes('**'), `Leftover ** in Q${q.id} explanation summary`);
+      assert.equal(q.options.length, 4, `Question ${q.id} should have 4 options`);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D'],
+        `Question ${q.id} option labels must be A..D`
+      );
+      assert.equal(q.correctLabels.length, 1, `Question ${q.id} should have 1 correct answer`);
+      assert.ok(q.correctLabel, `Question ${q.id} should have correctLabel`);
+      dist[q.correctLabel] += 1;
+
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Question ${q.id} option ${opt.label} should not be empty`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('</span>'), `Leftover </span> in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** in Q${q.id} ${opt.label}`);
+        assert.ok(
+          typeof opt.explanation === 'string' && opt.explanation.length > 10,
+          `Question ${q.id} option ${opt.label} should have explanation`
+        );
+        assert.ok(
+          !opt.explanation.includes('**'),
+          `Leftover ** in Q${q.id} ${opt.label} explanation`
+        );
+      }
+    });
+
+    // Cross-check raw Markdown (Đúng)/(Sai) tags against checkbox correctness
+    const rawAdv = fs.readFileSync(ADVANCED_MD, 'utf8').replace(/^\uFEFF/, '');
+    const rawBlocks = rawAdv
+      .split(/\r?\n(?=###\s+Câu\s+\d+)/)
+      .filter((b) => /^###\s+Câu\s+\d+/.test(b.trimStart()));
+    assert.equal(rawBlocks.length, 150);
+    rawBlocks.forEach((blk, idx) => {
+      const q = result.questions[idx];
+      const tagMatches = [...blk.matchAll(/^>\s*-\s*\*\*([A-D])\s*\((Đúng|Sai)\):\*\*/gm)];
+      assert.equal(tagMatches.length, 4, `Expected 4 explanation lines in raw Q${q.id}`);
+      const rightTags = tagMatches.filter((m) => m[2] === 'Đúng').map((m) => m[1]);
+      assert.deepEqual(rightTags, [q.correctLabel], `Tag mismatch in Q${q.id}`);
+    });
+
+    for (const letter of ['A', 'B', 'C', 'D']) {
+      assert.ok(dist[letter] >= 30, `Expected balanced count >= 30 for ${letter}, got ${dist[letter]}`);
+    }
+
+    assert.equal(result.groups.length, 5);
+    assert.deepEqual(
+      result.groups.map((g) => g.questionIds.length),
+      [30, 30, 45, 25, 20]
+    );
+    const groupedIds = result.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 150);
+    assert.equal(new Set(groupedIds).size, 150);
+    for (const q of result.questions) {
+      assert.ok(q.groupId && q.groupId.startsWith('adv-ch'), `Expected adv-ch* groupId on Q${q.id}`);
+      assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
+    }
+  });
+
+  it('parses blockquote explanations into question and option fields cleanly', () => {
+    const sampleMd = [
+      '# Demo',
+      '',
+      '---',
+      '',
+      '### Câu 1',
+      'Giao thức nào chạy trên `UDP`?',
+      '',
+      '- [ ] A. MQTT',
+      '- [x] <span style="color: red;">**B. CoAP**</span>',
+      '- [ ] C. HTTP',
+      '- [ ] D. XMPP',
+      '',
+      '> **Giải thích:** Theo bảng so sánh Chương 2, chỉ `CoAP` chạy trên UDP.',
+      '> - **A (Sai):** MQTT chạy trên TCP.',
+      '> - **B (Đúng):** CoAP chạy trên UDP và rất nhẹ.',
+      '> - **C (Sai):** HTTP chạy trên TCP.',
+      '> - **D (Sai):** XMPP chạy trên TCP.',
+      '',
+      '---',
+    ].join('\n');
+
+    const parsed = parseMarkdownQuestions(sampleMd);
+    assert.equal(parsed.length, 1);
+    assert.equal(parsed[0].question, 'Giao thức nào chạy trên `UDP`?');
+    assert.equal(parsed[0].explanation, 'Theo bảng so sánh Chương 2, chỉ `CoAP` chạy trên UDP.');
+    assert.equal(parsed[0].options[0].explanation, 'MQTT chạy trên TCP.');
+    assert.equal(parsed[0].options[1].explanation, 'CoAP chạy trên UDP và rất nhẹ.');
+    assert.equal(parsed[0].options[2].explanation, 'HTTP chạy trên TCP.');
+    assert.equal(parsed[0].options[3].explanation, 'XMPP chạy trên TCP.');
+  });
+});
+
+describe('Local HTTP Server API & Static Files', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'iot-quiz-test-'));
+  const tmpStatePath = path.join(tmpDir, 'state.json');
+  let server;
+  let baseUrl;
+
+  after(async () => {
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+    }
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('serves /api/questions, /api/state GET/PUT, validates bad state, and serves index.html', async () => {
+    server = createServer({
+      questionsPath: SOURCE_MD,
+      advancedQuestionsPath: ADVANCED_MD,
+      statePath: tmpStatePath,
+    });
+
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const addr = server.address();
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    // 1. Static index.html
+    const htmlRes = await fetch(`${baseUrl}/`);
+    assert.equal(htmlRes.status, 200);
+    assert.match(htmlRes.headers.get('content-type'), /text\/html/);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('Ôn tập Trắc nghiệm IoT'));
+    assert.ok(html.includes('id="bank-switcher"'));
+
+    // 2. GET /api/banks
+    const bRes = await fetch(`${baseUrl}/api/banks`);
+    assert.equal(bRes.status, 200);
+    const bData = await bRes.json();
+    assert.equal(bData.defaultBankId, 'basic');
+    assert.equal(bData.banks.length, 2);
+    assert.equal(bData.banks[0].id, 'basic');
+    assert.equal(bData.banks[0].total, 115);
+    assert.equal(bData.banks[1].id, 'advanced');
+    assert.equal(bData.banks[1].total, 150);
+    assert.equal(bData.banks[1].available, true);
+
+    // 3. GET /api/questions (basic default + advanced + unknown 404)
+    const qRes = await fetch(`${baseUrl}/api/questions`);
+    assert.equal(qRes.status, 200);
+    const qData = await qRes.json();
+    assert.equal(qData.total, 115);
+    assert.equal(qData.questions.length, 115);
+    assert.equal(qData.groups.length, 7);
+    assert.ok(qData.questions[0].groupId);
+    assert.ok(qData.questions[0].groupName);
+    assert.equal(qData.questions[0].explanation, null);
+
+    const qAdvRes = await fetch(`${baseUrl}/api/questions?bank=advanced`);
+    assert.equal(qAdvRes.status, 200);
+    const qAdvData = await qAdvRes.json();
+    assert.equal(qAdvData.bankId, 'advanced');
+    assert.equal(qAdvData.total, 150);
+    assert.equal(qAdvData.questions.length, 150);
+    assert.equal(qAdvData.groups.length, 5);
+    assert.ok(qAdvData.questions[0].explanation && qAdvData.questions[0].explanation.length > 15);
+    assert.ok(qAdvData.questions[0].options.every((opt) => opt.explanation && opt.explanation.length > 10));
+
+    const qUnknownRes = await fetch(`${baseUrl}/api/questions?bank=unknown`);
+    assert.equal(qUnknownRes.status, 404);
+
+    // 4. Initial GET /api/state -> null
+    const sRes1 = await fetch(`${baseUrl}/api/state`);
+    assert.equal(sRes1.status, 200);
+    const sData1 = await sRes1.json();
+    assert.equal(sData1.state, null);
+
+    // 5. Invalid PUT /api/state -> 400
+    const badRes = await fetch(`${baseUrl}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ invalid: true }),
+    });
+    assert.equal(badRes.status, 400);
+
+    // 6. Valid PUT /api/state?bank=basic & ?bank=advanced stay isolated
+    const sampleState = {
+      version: 1,
+      nextExamNumber: 2,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'B' },
+          lastQuestionId: 2,
+        },
+      ],
+    };
+
+    const advSampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'grouped',
+      exams: [
+        {
+          id: 'grouped',
+          name: 'Đề ôn theo nhóm',
+          isDefault: false,
+          isGrouped: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'C' },
+          lastQuestionId: 1,
+        },
+      ],
+    };
+
+    const putRes = await fetch(`${baseUrl}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sampleState),
+    });
+    assert.equal(putRes.status, 200);
+    const putData = await putRes.json();
+    assert.equal(putData.ok, true);
+
+    const putAdvRes = await fetch(`${baseUrl}/api/state?bank=advanced`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(advSampleState),
+    });
+    assert.equal(putAdvRes.status, 200);
+
+    const sRes2 = await fetch(`${baseUrl}/api/state`);
+    assert.equal(sRes2.status, 200);
+    const sData2 = await sRes2.json();
+    assert.deepEqual(sData2.state, sampleState);
+
+    const sAdvRes = await fetch(`${baseUrl}/api/state?bank=advanced`);
+    assert.equal(sAdvRes.status, 200);
+    const sAdvData = await sAdvRes.json();
+    assert.deepEqual(sAdvData.state, advSampleState);
+  });
+});

@@ -1,0 +1,179 @@
+'use strict';
+
+/**
+ * Curated knowledge-domain grouping covering all 115 IoT questions.
+ * Each group contains non-overlapping question IDs ordered logically by topic.
+ */
+const QUESTION_GROUPS = [
+  {
+    id: 'group-1',
+    name: 'Nhóm 1: Tổng quan IoT & Kiến trúc tham chiếu ISO/IEC 30141',
+    shortName: '1. Tổng quan & ISO 30141',
+    description:
+      'Khái niệm IoT, 4 trụ cột, đặc trưng liên kết/không đồng nhất, Digital Twin và chuẩn ISO/IEC 30141:2018.',
+    questionIds: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+  },
+  {
+    id: 'group-2',
+    name: 'Nhóm 2: Kiến trúc phân lớp, Cloud, Edge Computing & TinyML',
+    shortName: '2. Kiến trúc, Edge & TinyML',
+    description:
+      'Mô hình 3/4/5/7 lớp, so sánh Cloud và Edge (độ trễ, băng thông), TinyML, TFLM và kỹ thuật nén mô hình.',
+    questionIds: [6, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
+  },
+  {
+    id: 'group-3',
+    name: 'Nhóm 3: Giao thức truyền thông & Quản trị thiết bị (MQTT, CoAP, LwM2M)',
+    shortName: '3. MQTT, CoAP & LwM2M',
+    description:
+      'MQTT (Pub/Sub, QoS, LWT), CoAP (UDP, RESTful, Block-Wise), LwM2M (Bootstrapping, Queue Mode, CBOR/TLV).',
+    questionIds: [3, 5, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55],
+  },
+  {
+    id: 'group-4',
+    name: 'Nhóm 4: An ninh mạng IoT, Mật mã hạng nhẹ, Zero Trust & FOTA',
+    shortName: '4. Bảo mật, ASCON & FOTA',
+    description:
+      'NIST SP 800-232 (ASCON), tấn công kênh kề & MTD, PUF, Zero Trust & vi phân đoạn, FOTA (A/B, Anti-rollback), PKI & Secure Boot.',
+    questionIds: [1, 7, 9, 10, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70],
+  },
+  {
+    id: 'group-5',
+    name: 'Nhóm 5: Giao thức vô tuyến & Nhà thông minh (Zigbee, Z-Wave, Thread, Matter)',
+    shortName: '5. Zigbee, Z-Wave & Matter',
+    description:
+      'Zigbee (2.4 GHz Mesh), Z-Wave Classic & Long Range (Sub-GHz, Star, DSSS OQPSK), Thread (IEEE 802.15.4) và Matter (IPv6, DAC, DCL).',
+    questionIds: [2, 4, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85],
+  },
+  {
+    id: 'group-6',
+    name: 'Nhóm 6: IoT Y tế (IoMT), WBAN & Quy định An ninh mạng FDA',
+    shortName: '6. IoMT, WBAN & FDA',
+    description:
+      'Đặc thù IoMT, mạng WBAN (IEEE 802.15.6, QoS khẩn cấp, SDN) và khung quy định FDA (exploitability, SBOM, QMS, CVD).',
+    questionIds: [8, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100],
+  },
+  {
+    id: 'group-7',
+    name: 'Nhóm 7: Thực hành IoT (ESP32, DHT22, MQTT & ThingsBoard)',
+    shortName: '7. Thực hành ESP32 & ThingsBoard',
+    description:
+      'Phần cứng ESP32 + DHT22, Arduino C++, PubSubClient/ArduinoJson, ThingsBoard (MQTT 1883, telemetry topic, Protobuf, X.509 mTLS, Rule Engine).',
+    questionIds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+  },
+];
+
+function rangeIds(start, end) {
+  const ids = [];
+  for (let i = start; i <= end; i += 1) {
+    ids.push(i);
+  }
+  return ids;
+}
+
+/**
+ * 5-chapter knowledge-domain grouping covering all 150 questions in the advanced IoT bank.
+ */
+const ADVANCED_QUESTION_GROUPS = [
+  {
+    id: 'adv-ch1',
+    name: 'Chương 1: Tổng quan về IoT',
+    shortName: 'Ch.1: Tổng quan IoT',
+    description:
+      'Định nghĩa IoT/IoE (Cisco), 4 yêu cầu cơ bản, 5 giai đoạn tiến hóa, kiến trúc Cloud/Fog/P2P & 4 tầng, cảm biến, Wearables, PAN–WAN và thách thức.',
+    questionIds: rangeIds(1, 30),
+  },
+  {
+    id: 'adv-ch2',
+    name: 'Chương 2: Hệ thống IoT và các công nghệ',
+    shortName: 'Ch.2: Truyền thông & Giao thức',
+    description:
+      'AerCloud, thông số RFID/NFC/Bluetooth/WiFi/GSM, bảng so sánh CoAP/MQTT/HTTP/XMPP, Smart Locker HTTP Java, MQTT QoS 0–2 và AMQP RabbitMQ.',
+    questionIds: rangeIds(31, 60),
+  },
+  {
+    id: 'adv-ch3',
+    name: 'Chương 3: Lập trình IoT',
+    shortName: 'Ch.3: Lập trình IoT',
+    description:
+      'Arduino Uno (ATmega328), ESP32 & FreeRTOS, Raspberry Pi RPi.GPIO (BCM/BOARD, PWM, Interrupt), Flask Web Server, LAMP + BME280 và Thủy canh 5 Task.',
+    questionIds: rangeIds(61, 105),
+  },
+  {
+    id: 'adv-ch4',
+    name: 'Chương 4: An toàn và Bảo mật IoT',
+    shortName: 'Ch.4: An toàn & Bảo mật',
+    description:
+      'Nguy cơ Capture/Disrupt/Manipulate, yêu cầu CIA + Authenticity, hạ tầng OWASP & 6 kịch bản tấn công, trọn bộ OWASP IoT Top 10 (I1–I10).',
+    questionIds: rangeIds(106, 130),
+  },
+  {
+    id: 'adv-ch5',
+    name: 'Chương 5: Xây dựng ứng dụng IoT',
+    shortName: 'Ch.5: Xây dựng ứng dụng',
+    description:
+      'Quy trình PBL 5 bước, Smart Agriculture, BKAV SmartHome, Smart Grid (AMI, IEC 61850, Open FMB, MPPT, VPP), Giao thông (OBD II), Không khí & P7–P10.',
+    questionIds: rangeIds(131, 150),
+  },
+];
+
+/**
+ * Align predefined knowledge groups with the parsed questions list,
+ * assigning any extra ungrouped questions to a fallback group so 100% are covered.
+ *
+ * @param {Array<{ id: number }>} questions
+ * @param {string} [bankId='basic']
+ */
+function buildQuestionGroups(questions, bankId = 'basic') {
+  const validIds = new Set(questions.map((q) => q.id));
+  const assigned = new Set();
+  const questionToGroup = new Map();
+  const groups = [];
+  const definitions = bankId === 'advanced' ? ADVANCED_QUESTION_GROUPS : QUESTION_GROUPS;
+
+  for (const def of definitions) {
+    const filteredIds = [];
+    for (const qid of def.questionIds) {
+      if (validIds.has(qid) && !assigned.has(qid)) {
+        filteredIds.push(qid);
+        assigned.add(qid);
+      }
+    }
+    if (filteredIds.length > 0) {
+      const groupObj = {
+        id: def.id,
+        name: def.name,
+        shortName: def.shortName,
+        description: def.description,
+        questionIds: filteredIds,
+      };
+      groups.push(groupObj);
+      for (const qid of filteredIds) {
+        questionToGroup.set(qid, groupObj);
+      }
+    }
+  }
+
+  const remainingIds = questions.map((q) => q.id).filter((qid) => !assigned.has(qid));
+  if (remainingIds.length > 0) {
+    const otherGroup = {
+      id: 'group-other',
+      name: 'Nhóm khác: Câu hỏi bổ sung',
+      shortName: 'Câu hỏi bổ sung',
+      description: 'Các câu hỏi mới được bổ sung vào ngân hàng.',
+      questionIds: remainingIds,
+    };
+    groups.push(otherGroup);
+    for (const qid of remainingIds) {
+      questionToGroup.set(qid, otherGroup);
+    }
+  }
+
+  return { groups, questionToGroup };
+}
+
+module.exports = {
+  QUESTION_GROUPS,
+  ADVANCED_QUESTION_GROUPS,
+  buildQuestionGroups,
+};
