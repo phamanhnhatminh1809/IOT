@@ -118,6 +118,52 @@ const ADVANCED_QUESTION_GROUPS = [
 ];
 
 /**
+ * 5-CLO knowledge-domain grouping covering all 240 questions in Liem's IoT bank.
+ */
+const LIEM_QUESTION_GROUPS = [
+  {
+    id: 'liem-clo1',
+    name: 'CLO1: Tổng quan, kiến trúc cơ bản và tác động xã hội của IoT',
+    shortName: 'CLO1: Tổng quan IoT',
+    description:
+      'Khái niệm IoT, IIoT, IoMT, cảm biến, cơ cấu chấp hành, kiến trúc 3 và 5 lớp, điện toán biên và tác động kinh tế xã hội.',
+    questionIds: rangeIds(1, 50),
+  },
+  {
+    id: 'liem-clo2',
+    name: 'CLO2: Kiến trúc, mạng truyền thông, giao thức và đám mây IoT',
+    shortName: 'CLO2: Mạng và giao thức',
+    description:
+      'Mạng WPAN, LPWAN (LoRaWAN, NB-IoT, LTE-M), Wi-Fi HaLow, 6LoWPAN, MQTT, CoAP, AMQP, DDS và nền tảng đám mây.',
+    questionIds: rangeIds(51, 98),
+  },
+  {
+    id: 'liem-clo3',
+    name: 'CLO3: Lập trình, phần cứng và triển khai dịch vụ IoT',
+    shortName: 'CLO3: Lập trình và nền tảng',
+    description:
+      'C/C++, MicroPython, Node.js, ESP32, RP2040, Raspberry Pi, ThingsBoard, AWS IoT, EdgeX Foundry, K3s, mTLS và OTA.',
+    questionIds: rangeIds(99, 145),
+  },
+  {
+    id: 'liem-clo4',
+    name: 'CLO4: An toàn và bảo mật hệ thống IoT',
+    shortName: 'CLO4: An toàn và bảo mật',
+    description:
+      'OWASP IoT, Mirai, BadBox 2.0, Secure Boot, mTLS, tấn công kênh kề SPA/DPA, tấn công định tuyến, Zero Trust và QCVN 135:2024.',
+    questionIds: rangeIds(146, 194),
+  },
+  {
+    id: 'liem-clo5',
+    name: 'CLO5: Thiết kế phần cứng, nguồn pin và triển khai hệ thống IoT',
+    shortName: 'CLO5: Thiết kế hệ thống',
+    description:
+      'Quy trình thiết kế, STM32 và ESP32, pin Li-SOCl2, Duty Cycling, FreeRTOS, Watchdog, PCB EMI, anten ngoài trời, Time-series và RS-485.',
+    questionIds: rangeIds(195, 240),
+  },
+];
+
+/**
  * Align predefined knowledge groups with the parsed questions list,
  * assigning any extra ungrouped questions to a fallback group so 100% are covered.
  *
@@ -129,7 +175,12 @@ function buildQuestionGroups(questions, bankId = 'basic') {
   const assigned = new Set();
   const questionToGroup = new Map();
   const groups = [];
-  const definitions = bankId === 'advanced' ? ADVANCED_QUESTION_GROUPS : QUESTION_GROUPS;
+  const definitions =
+    bankId === 'advanced'
+      ? ADVANCED_QUESTION_GROUPS
+      : bankId === 'liem'
+        ? LIEM_QUESTION_GROUPS
+        : QUESTION_GROUPS;
 
   for (const def of definitions) {
     const filteredIds = [];
@@ -175,5 +226,6 @@ function buildQuestionGroups(questions, bankId = 'basic') {
 module.exports = {
   QUESTION_GROUPS,
   ADVANCED_QUESTION_GROUPS,
+  LIEM_QUESTION_GROUPS,
   buildQuestionGroups,
 };

@@ -141,8 +141,10 @@ function loadQuestionsFromFile(filePath, options = {}) {
   const raw = fs.readFileSync(filePath, 'utf8');
   const stat = fs.statSync(filePath);
   const questions = parseMarkdownQuestions(raw);
+  const baseName = path.basename(filePath).toLowerCase();
   const bankId =
-    options.bankId || (path.basename(filePath).toLowerCase().includes('nang cao') ? 'advanced' : 'basic');
+    options.bankId ||
+    (baseName.includes('nang cao') ? 'advanced' : baseName.includes('liem') ? 'liem' : 'basic');
   const { groups, questionToGroup } = buildQuestionGroups(questions, bankId);
 
   for (const q of questions) {

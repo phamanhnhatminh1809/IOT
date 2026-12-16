@@ -155,7 +155,7 @@ code {
 
 .bank-switcher {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 6px;
 }
 
@@ -164,12 +164,14 @@ code {
   background: var(--surface-subtle);
   color: var(--text);
   border-radius: 9px;
-  padding: 8px 9px;
+  padding: 8px 10px;
   cursor: pointer;
   text-align: left;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
@@ -197,6 +199,8 @@ code {
 .bank-tab-count {
   font-size: 0.72rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bank-tab-btn.active .bank-tab-count {

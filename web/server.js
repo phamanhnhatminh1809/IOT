@@ -84,6 +84,14 @@ function buildBankConfigs(options = {}) {
       ? path.join(path.dirname(options.statePath), 'state-advanced.json')
       : path.resolve(__dirname, 'data', 'state-advanced.json'));
 
+  const liemQuestionsPath =
+    options.liemQuestionsPath || path.resolve(__dirname, '..', 'IOT - On tap cua Liem - Dap an.md');
+  const liemStatePath =
+    options.liemStatePath ||
+    (options.statePath
+      ? path.join(path.dirname(options.statePath), 'state-liem.json')
+      : path.resolve(__dirname, 'data', 'state-liem.json'));
+
   return [
     {
       id: 'basic',
@@ -98,6 +106,13 @@ function buildBankConfigs(options = {}) {
       description: 'Ngân hàng 120 câu hỏi chuyên sâu theo 5 chương kiến thức IoT',
       filePath: advancedQuestionsPath,
       statePath: advancedStatePath,
+    },
+    {
+      id: 'liem',
+      name: 'Ôn tập của Liêm',
+      description: 'Ngân hàng 240 câu hỏi theo chuẩn đầu ra CLO1 đến CLO5',
+      filePath: liemQuestionsPath,
+      statePath: liemStatePath,
     },
   ];
 }

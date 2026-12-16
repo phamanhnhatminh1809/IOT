@@ -6,11 +6,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { parseMarkdownQuestions, loadQuestionsFromFile } = require('../parser');
-const { ADVANCED_QUESTION_GROUPS } = require('../groups');
+const { ADVANCED_QUESTION_GROUPS, LIEM_QUESTION_GROUPS } = require('../groups');
 const { createServer } = require('../server');
 
 const SOURCE_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap - Dap an.md');
 const ADVANCED_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap nang cao - Dap an.md');
+const LIEM_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap cua Liem - Dap an.md');
 
 describe('Markdown Answer Bank Parser', () => {
   it('parses all 115 questions cleanly without leftover HTML or markdown wrappers', () => {
@@ -223,6 +224,69 @@ describe('Markdown Answer Bank Parser', () => {
     assert.equal(parsed[0].options[2].explanation, 'HTTP chạy trên TCP.');
     assert.equal(parsed[0].options[3].explanation, 'XMPP chạy trên TCP.');
   });
+
+  it('parses all 240 Liem questions cleanly with 5 CLO groups and explanations', () => {
+    const result = loadQuestionsFromFile(LIEM_MD);
+
+    assert.equal(result.total, 240);
+    assert.equal(result.bankId, 'liem');
+    assert.equal(result.questions.length, 240);
+    assert.equal(result.sourceFile, 'IOT - On tap cua Liem - Dap an.md');
+
+    const hardcodedLetterRe = /\b(?:phương án|đáp án|lựa chọn|chọn)\s+[A-D]\b/i;
+
+    for (const grp of LIEM_QUESTION_GROUPS) {
+      assert.ok(!grp.name.includes('&'), `Unexpected '&' in group name: ${grp.name}`);
+      assert.ok(!grp.shortName.includes('&'), `Unexpected '&' in group shortName: ${grp.shortName}`);
+      assert.ok(!grp.description.includes('&'), `Unexpected '&' in group description: ${grp.description}`);
+    }
+
+    result.questions.forEach((q, idx) => {
+      assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
+      assert.ok(q.question.length > 10, `Question ${q.id} text should not be too short`);
+      assert.ok(!q.question.includes('## '), `Heading leaked into Q${q.id}`);
+      assert.ok(!q.question.includes('\n>'), `Blockquote leaked into stem Q${q.id}`);
+      assert.ok(!q.question.includes('\uFFFD'), `Replacement char in Q${q.id}`);
+      assert.ok(
+        typeof q.explanation === 'string' && q.explanation.length > 15,
+        `Question ${q.id} should have non-empty explanation summary`
+      );
+      assert.ok(!q.explanation.includes('**'), `Leftover ** in Q${q.id} explanation`);
+      assert.ok(
+        !hardcodedLetterRe.test(q.explanation.replace(/`[^`]*`/g, '')),
+        `Hardcoded option letter in Q${q.id} explanation`
+      );
+      assert.equal(q.options.length, 4, `Question ${q.id} should have 4 options`);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D'],
+        `Question ${q.id} option labels must be A..D`
+      );
+      assert.equal(q.correctLabels.length, 1, `Question ${q.id} should have 1 correct answer`);
+      assert.ok(q.correctLabel, `Question ${q.id} should have correctLabel`);
+
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Question ${q.id} option ${opt.label} should not be empty`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('</span>'), `Leftover </span> in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** in Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('\uFFFD'), `Replacement char in Q${q.id} ${opt.label}`);
+      }
+    });
+
+    assert.equal(result.groups.length, 5);
+    assert.deepEqual(
+      result.groups.map((g) => g.questionIds.length),
+      [50, 48, 47, 49, 46]
+    );
+    const groupedIds = result.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 240);
+    assert.equal(new Set(groupedIds).size, 240);
+    for (const q of result.questions) {
+      assert.ok(q.groupId && q.groupId.startsWith('liem-clo'), `Expected liem-clo* groupId on Q${q.id}`);
+      assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
+    }
+  });
 });
 
 describe('Local HTTP Server API & Static Files', () => {
@@ -242,6 +306,7 @@ describe('Local HTTP Server API & Static Files', () => {
     server = createServer({
       questionsPath: SOURCE_MD,
       advancedQuestionsPath: ADVANCED_MD,
+      liemQuestionsPath: LIEM_MD,
       statePath: tmpStatePath,
     });
 
@@ -262,12 +327,16 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bRes.status, 200);
     const bData = await bRes.json();
     assert.equal(bData.defaultBankId, 'basic');
-    assert.equal(bData.banks.length, 2);
+    assert.equal(bData.banks.length, 3);
     assert.equal(bData.banks[0].id, 'basic');
     assert.equal(bData.banks[0].total, 115);
     assert.equal(bData.banks[1].id, 'advanced');
     assert.equal(bData.banks[1].total, 120);
     assert.equal(bData.banks[1].available, true);
+    assert.equal(bData.banks[2].id, 'liem');
+    assert.equal(bData.banks[2].name, 'Ôn tập của Liêm');
+    assert.equal(bData.banks[2].total, 240);
+    assert.equal(bData.banks[2].available, true);
 
     // 3. GET /api/questions (basic default + advanced + unknown 404)
     const qRes = await fetch(`${baseUrl}/api/questions`);
@@ -289,6 +358,15 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(qAdvData.groups.length, 5);
     assert.ok(qAdvData.questions[0].explanation && qAdvData.questions[0].explanation.length > 15);
     assert.ok(qAdvData.questions[0].options.every((opt) => opt.explanation && opt.explanation.length > 10));
+
+    const qLiemRes = await fetch(`${baseUrl}/api/questions?bank=liem`);
+    assert.equal(qLiemRes.status, 200);
+    const qLiemData = await qLiemRes.json();
+    assert.equal(qLiemData.bankId, 'liem');
+    assert.equal(qLiemData.total, 240);
+    assert.equal(qLiemData.questions.length, 240);
+    assert.equal(qLiemData.groups.length, 5);
+    assert.ok(qLiemData.questions[0].explanation && qLiemData.questions[0].explanation.length > 15);
 
     const qUnknownRes = await fetch(`${baseUrl}/api/questions?bank=unknown`);
     assert.equal(qUnknownRes.status, 404);
@@ -341,6 +419,22 @@ describe('Local HTTP Server API & Static Files', () => {
       ],
     };
 
+    const liemSampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'A' },
+          lastQuestionId: 2,
+        },
+      ],
+    };
+
     const putRes = await fetch(`${baseUrl}/api/state`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -357,6 +451,13 @@ describe('Local HTTP Server API & Static Files', () => {
     });
     assert.equal(putAdvRes.status, 200);
 
+    const putLiemRes = await fetch(`${baseUrl}/api/state?bank=liem`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(liemSampleState),
+    });
+    assert.equal(putLiemRes.status, 200);
+
     const sRes2 = await fetch(`${baseUrl}/api/state`);
     assert.equal(sRes2.status, 200);
     const sData2 = await sRes2.json();
@@ -366,5 +467,10 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(sAdvRes.status, 200);
     const sAdvData = await sAdvRes.json();
     assert.deepEqual(sAdvData.state, advSampleState);
+
+    const sLiemRes = await fetch(`${baseUrl}/api/state?bank=liem`);
+    assert.equal(sLiemRes.status, 200);
+    const sLiemData = await sLiemRes.json();
+    assert.deepEqual(sLiemData.state, liemSampleState);
   });
 });
