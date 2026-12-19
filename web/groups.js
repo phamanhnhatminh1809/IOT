@@ -175,6 +175,7 @@ function buildQuestionGroups(questions, bankId = 'basic') {
   const assigned = new Set();
   const questionToGroup = new Map();
   const groups = [];
+  // Both 'basic' and 'basic-enhanced' share the 7-group QUESTION_GROUPS mapping.
   const definitions =
     bankId === 'advanced'
       ? ADVANCED_QUESTION_GROUPS

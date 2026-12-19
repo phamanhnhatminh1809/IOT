@@ -92,6 +92,15 @@ function buildBankConfigs(options = {}) {
       ? path.join(path.dirname(options.statePath), 'state-liem.json')
       : path.resolve(__dirname, 'data', 'state-liem.json'));
 
+  const basicEnhancedQuestionsPath =
+    options.basicEnhancedQuestionsPath ||
+    path.resolve(__dirname, '..', 'IOT - On tap mac dinh nang cao - Dap an.md');
+  const basicEnhancedStatePath =
+    options.basicEnhancedStatePath ||
+    (options.statePath
+      ? path.join(path.dirname(options.statePath), 'state-basic-enhanced.json')
+      : path.resolve(__dirname, 'data', 'state-basic-enhanced.json'));
+
   return [
     {
       id: 'basic',
@@ -113,6 +122,13 @@ function buildBankConfigs(options = {}) {
       description: 'Ngân hàng 240 câu hỏi theo chuẩn đầu ra CLO1 đến CLO5',
       filePath: liemQuestionsPath,
       statePath: liemStatePath,
+    },
+    {
+      id: 'basic-enhanced',
+      name: 'Bộ đề mặc định nâng cao',
+      description: '115 câu bộ mặc định giữ nguyên câu hỏi, chuẩn hóa 4 đáp án cân bằng',
+      filePath: basicEnhancedQuestionsPath,
+      statePath: basicEnhancedStatePath,
     },
   ];
 }

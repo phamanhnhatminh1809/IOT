@@ -12,6 +12,12 @@ const { createServer } = require('../server');
 const SOURCE_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap - Dap an.md');
 const ADVANCED_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap nang cao - Dap an.md');
 const LIEM_MD = path.resolve(__dirname, '..', '..', 'IOT - On tap cua Liem - Dap an.md');
+const BASIC_ENHANCED_MD = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  'IOT - On tap mac dinh nang cao - Dap an.md'
+);
 
 describe('Markdown Answer Bank Parser', () => {
   it('parses all 115 questions cleanly without leftover HTML or markdown wrappers', () => {
@@ -287,6 +293,55 @@ describe('Markdown Answer Bank Parser', () => {
       assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
     }
   });
+
+  it('parses all 115 basic-enhanced questions with verbatim stems and balanced options', () => {
+    const orig = loadQuestionsFromFile(SOURCE_MD);
+    const enhanced = loadQuestionsFromFile(BASIC_ENHANCED_MD);
+
+    assert.equal(enhanced.total, 115);
+    assert.equal(enhanced.bankId, 'basic-enhanced');
+    assert.equal(enhanced.questions.length, 115);
+    assert.equal(enhanced.sourceFile, 'IOT - On tap mac dinh nang cao - Dap an.md');
+
+    let longestStrict = 0;
+
+    enhanced.questions.forEach((q, idx) => {
+      const origQ = orig.questions[idx];
+      assert.equal(q.id, origQ.id);
+      assert.equal(q.question, origQ.question, `Stem mismatch on Q${q.id}`);
+      assert.equal(q.correctLabel, origQ.correctLabel, `Correct label mismatch on Q${q.id}`);
+      assert.equal(q.explanation, null, `Q${q.id} explanation should stay null`);
+      assert.equal(q.options.length, 4);
+
+      const lens = {};
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Empty option ${opt.label} on Q${q.id}`);
+        assert.equal(opt.explanation, null, `Option explanation should stay null on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('</span>'), `Leftover </span> on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('\uFFFD'), `Replacement char on Q${q.id} ${opt.label}`);
+        assert.ok(!/tụcc|họcc/i.test(opt.text), `Typo found on Q${q.id} ${opt.label}`);
+        lens[opt.label] = opt.text.replace(/`/g, '').trim().length;
+      }
+
+      const cLen = lens[q.correctLabel];
+      const wLens = ['A', 'B', 'C', 'D'].filter((l) => l !== q.correctLabel).map((l) => lens[l]);
+      const avgW = wLens.reduce((a, b) => a + b, 0) / 3;
+      assert.ok(cLen / avgW <= 1.55, `Q${q.id} length ratio ${(cLen / avgW).toFixed(2)} exceeds 1.55`);
+      if (cLen > Math.max(...wLens)) longestStrict += 1;
+    });
+
+    assert.ok(
+      longestStrict / enhanced.questions.length <= 0.35,
+      `Strictly-longest correct rate ${(longestStrict / enhanced.questions.length).toFixed(2)} exceeds 0.35`
+    );
+
+    assert.equal(enhanced.groups.length, 7);
+    const groupedIds = enhanced.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 115);
+    assert.equal(new Set(groupedIds).size, 115);
+  });
 });
 
 describe('Local HTTP Server API & Static Files', () => {
@@ -307,6 +362,7 @@ describe('Local HTTP Server API & Static Files', () => {
       questionsPath: SOURCE_MD,
       advancedQuestionsPath: ADVANCED_MD,
       liemQuestionsPath: LIEM_MD,
+      basicEnhancedQuestionsPath: BASIC_ENHANCED_MD,
       statePath: tmpStatePath,
     });
 
@@ -327,7 +383,7 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bRes.status, 200);
     const bData = await bRes.json();
     assert.equal(bData.defaultBankId, 'basic');
-    assert.equal(bData.banks.length, 3);
+    assert.equal(bData.banks.length, 4);
     assert.equal(bData.banks[0].id, 'basic');
     assert.equal(bData.banks[0].total, 115);
     assert.equal(bData.banks[1].id, 'advanced');
@@ -337,6 +393,10 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bData.banks[2].name, 'Ôn tập của Liêm');
     assert.equal(bData.banks[2].total, 240);
     assert.equal(bData.banks[2].available, true);
+    assert.equal(bData.banks[3].id, 'basic-enhanced');
+    assert.equal(bData.banks[3].name, 'Bộ đề mặc định nâng cao');
+    assert.equal(bData.banks[3].total, 115);
+    assert.equal(bData.banks[3].available, true);
 
     // 3. GET /api/questions (basic default + advanced + unknown 404)
     const qRes = await fetch(`${baseUrl}/api/questions`);
@@ -367,6 +427,15 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(qLiemData.questions.length, 240);
     assert.equal(qLiemData.groups.length, 5);
     assert.ok(qLiemData.questions[0].explanation && qLiemData.questions[0].explanation.length > 15);
+
+    const qBeRes = await fetch(`${baseUrl}/api/questions?bank=basic-enhanced`);
+    assert.equal(qBeRes.status, 200);
+    const qBeData = await qBeRes.json();
+    assert.equal(qBeData.bankId, 'basic-enhanced');
+    assert.equal(qBeData.total, 115);
+    assert.equal(qBeData.questions.length, 115);
+    assert.equal(qBeData.groups.length, 7);
+    assert.equal(qBeData.questions[0].explanation, null);
 
     const qUnknownRes = await fetch(`${baseUrl}/api/questions?bank=unknown`);
     assert.equal(qUnknownRes.status, 404);
@@ -435,6 +504,22 @@ describe('Local HTTP Server API & Static Files', () => {
       ],
     };
 
+    const beSampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'D' },
+          lastQuestionId: 3,
+        },
+      ],
+    };
+
     const putRes = await fetch(`${baseUrl}/api/state`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -458,6 +543,13 @@ describe('Local HTTP Server API & Static Files', () => {
     });
     assert.equal(putLiemRes.status, 200);
 
+    const putBeRes = await fetch(`${baseUrl}/api/state?bank=basic-enhanced`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(beSampleState),
+    });
+    assert.equal(putBeRes.status, 200);
+
     const sRes2 = await fetch(`${baseUrl}/api/state`);
     assert.equal(sRes2.status, 200);
     const sData2 = await sRes2.json();
@@ -472,5 +564,10 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(sLiemRes.status, 200);
     const sLiemData = await sLiemRes.json();
     assert.deepEqual(sLiemData.state, liemSampleState);
+
+    const sBeRes = await fetch(`${baseUrl}/api/state?bank=basic-enhanced`);
+    assert.equal(sBeRes.status, 200);
+    const sBeData = await sBeRes.json();
+    assert.deepEqual(sBeData.state, beSampleState);
   });
 });

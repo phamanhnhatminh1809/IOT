@@ -1,7 +1,7 @@
 {
   "version": 1,
   "nextExamNumber": 1,
-  "activeExamId": "grouped",
+  "activeExamId": "default",
   "exams": [
     {
       "id": "default",
@@ -10,7 +10,7 @@
       "isGrouped": false,
       "shuffleOptions": false,
       "createdAt": "2026-12-04T10:13:19.774Z",
-      "updatedAt": "2026-12-04T10:13:19.774Z",
+      "updatedAt": "2026-12-19T11:28:25.454Z",
       "questionOrder": [
         1,
         2,
@@ -134,7 +134,9 @@
         120
       ],
       "optionOrders": {},
-      "answers": {},
+      "answers": {
+        "1": "A"
+      },
       "lastQuestionId": 1
     },
     {
@@ -144,7 +146,7 @@
       "isGrouped": true,
       "shuffleOptions": false,
       "createdAt": "2026-12-04T10:13:19.774Z",
-      "updatedAt": "2026-12-16T05:55:17.414Z",
+      "updatedAt": "2026-12-16T06:51:06.910Z",
       "questionOrder": [
         1,
         2,
@@ -369,9 +371,27 @@
         "98": "C",
         "99": "B",
         "100": "A",
-        "101": "D"
+        "101": "D",
+        "102": "A",
+        "104": "C",
+        "105": "B",
+        "106": "B",
+        "107": "D",
+        "108": "B",
+        "109": "B",
+        "110": "A",
+        "111": "A",
+        "112": "D",
+        "113": "A",
+        "114": "A",
+        "115": "D",
+        "116": "C",
+        "117": "B",
+        "118": "D",
+        "119": "A",
+        "120": "D"
       },
-      "lastQuestionId": 101
+      "lastQuestionId": 120
     }
   ]
 }
