@@ -113,40 +113,43 @@ function buildBankConfigs(options = {}) {
   return [
     {
       id: 'basic',
-      name: 'Ôn tập Cơ bản',
+      name: 'Đề kiểm tra của thầy',
       description: 'Ngân hàng 115 câu tổng hợp IoT, chuẩn quốc tế & ThingsBoard',
       filePath: basicQuestionsPath,
       statePath: basicStatePath,
     },
-    {
-      id: 'advanced',
-      name: 'Ôn tập nâng cao',
-      description: 'Ngân hàng 120 câu hỏi chuyên sâu theo 5 chương kiến thức IoT',
-      filePath: advancedQuestionsPath,
-      statePath: advancedStatePath,
-    },
-    {
-      id: 'liem',
-      name: 'Ôn tập của Liêm',
-      description: 'Ngân hàng 240 câu hỏi theo chuẩn đầu ra CLO1 đến CLO5',
-      filePath: liemQuestionsPath,
-      statePath: liemStatePath,
-    },
-    {
+     {
       id: 'basic-enhanced',
-      name: 'Bộ đề mặc định nâng cao',
+      name: 'Đề kiểm tra của thầy nâng cao',
       description: '115 câu bộ mặc định giữ nguyên câu hỏi, chuẩn hóa 4 đáp án cân bằng',
       filePath: basicEnhancedQuestionsPath,
       statePath: basicEnhancedStatePath,
     },
     {
+      id: 'liem',
+      name: 'Đề ôn tập của trường',
+      description: 'Ngân hàng 240 câu hỏi theo chuẩn đầu ra CLO1 đến CLO5',
+      filePath: liemQuestionsPath,
+      statePath: liemStatePath,
+    },
+     {
       id: 'liem-enhanced',
-      name: 'Ôn tập của Liêm nâng cao',
+      name: 'Đề ôn tập của trường nâng cao',
       description:
         '240 câu ôn tập của Liêm giữ nguyên câu hỏi và đáp án đúng, chuẩn hóa 3 phương án nhiễu',
       filePath: liemEnhancedQuestionsPath,
       statePath: liemEnhancedStatePath,
     },
+    {
+      id: 'advanced',
+      name: 'Đề kiểm tra AI tạo dựa trên tài liệu trường',
+      description: 'Ngân hàng 120 câu hỏi chuyên sâu theo 5 chương kiến thức IoT',
+      filePath: advancedQuestionsPath,
+      statePath: advancedStatePath,
+    },
+    
+   
+   
   ];
 }
 
