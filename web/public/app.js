@@ -3,7 +3,7 @@
 const LOCAL_STORAGE_KEY = 'iot_quiz_state_v1';
 const ACTIVE_BANK_STORAGE_KEY = 'iot_quiz_active_bank_v1';
 const THEME_STORAGE_KEY = 'iot_quiz_theme_v1';
-const VISUAL_LETTERS = ['A', 'B', 'C', 'D'];
+const VISUAL_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 const app = {
   banks: [],
@@ -62,6 +62,7 @@ const dom = {
   createExamForm: document.getElementById('create-exam-form'),
   newExamNameInput: document.getElementById('new-exam-name'),
   shuffleOptionsCheckbox: document.getElementById('shuffle-options-checkbox'),
+  shuffleOptionsLabel: document.querySelector('#create-exam-form .checkbox-field span'),
   renameModal: document.getElementById('rename-modal'),
   renameExamForm: document.getElementById('rename-exam-form'),
   renameExamInput: document.getElementById('rename-exam-input'),
@@ -83,6 +84,61 @@ function escapeHtml(str) {
 function formatInlineText(str) {
   const escaped = escapeHtml(str);
   return escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function formatQuestionContent(str) {
+  const raw = String(str || '');
+  const parts = [];
+  const fenceRe = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g;
+  const imgRe = /^!\[([^\]]*)\]\((\/images\/[a-zA-Z0-9._-]+\.(?:svg|png|jpg|jpeg|webp))\)$/;
+
+  const pushTextChunk = (chunk) => {
+    const lines = chunk.split(/\r?\n/);
+    for (const rawLine of lines) {
+      const trimmed = rawLine.trim();
+      if (!trimmed) continue;
+      const imgMatch = trimmed.match(imgRe);
+      if (imgMatch) {
+        const alt = imgMatch[1];
+        const src = imgMatch[2];
+        parts.push(
+          `<figure class="question-figure"><img src="${src}" alt="${escapeHtml(alt)}" loading="lazy" />${
+            alt ? `<figcaption>${escapeHtml(alt)}</figcaption>` : ''
+          }</figure>`
+        );
+      } else {
+        parts.push(`<p>${formatInlineText(trimmed)}</p>`);
+      }
+    }
+  };
+
+  let lastIndex = 0;
+  let match;
+  while ((match = fenceRe.exec(raw)) !== null) {
+    if (match.index > lastIndex) {
+      pushTextChunk(raw.slice(lastIndex, match.index));
+    }
+    const lang = match[1] ? ` data-lang="${escapeHtml(match[1])}"` : '';
+    const code = match[2].replace(/\r?\n$/, '');
+    parts.push(`<pre class="question-code"${lang}><code>${escapeHtml(code)}</code></pre>`);
+    lastIndex = fenceRe.lastIndex;
+  }
+
+  if (lastIndex < raw.length) {
+    pushTextChunk(raw.slice(lastIndex));
+  }
+
+  return parts.join('');
+}
+
+function getMaxOptionCount() {
+  let maxCount = 4;
+  for (const q of app.questions) {
+    if (Array.isArray(q.options) && q.options.length > maxCount) {
+      maxCount = q.options.length;
+    }
+  }
+  return maxCount;
 }
 
 function shuffleArray(items) {
@@ -484,6 +540,7 @@ function renderHeaderAndStats(exam, stats) {
     : exam.isGrouped
       ? `${app.groups.length} nhóm kiến thức`
       : 'Ngẫu nhiên';
+  dom.activeExamOptionsBadge.textContent = getMaxOptionCount() > 4 ? 'Trộn A-E' : 'Trộn A-D';
   dom.activeExamOptionsBadge.classList.toggle('hidden', !exam.shuffleOptions);
 
   const statusInfo = getExamDisplayStatus(stats);
@@ -640,7 +697,7 @@ function buildQuestionCardHtml(exam, item) {
         <span class="question-index">Câu ${position} / ${total}</span>
         <span class="question-origin">Gốc: Câu ${qid}</span>
       </div>
-      <p class="question-text">${formatInlineText(question.question)}</p>
+      <div class="question-text">${formatQuestionContent(question.question)}</div>
       <div class="options-list">
         ${optionsHtml}
       </div>
@@ -718,13 +775,18 @@ function renderSingleMode(exam) {
         .join('')
     : `<div class="question-grid">${renderGridButtons(items)}</div>`;
 
+  const hasFiveOptions = currentItem.question.options.length > 4;
+  const shortcutHint = hasFiveOptions
+    ? 'Phím tắt: A–E / 1–5 để chọn · ← / → để chuyển câu'
+    : 'Phím tắt: A–D / 1–4 để chọn · ← / → để chuyển câu';
+
   dom.workspaceArea.innerHTML = `
     ${buildQuestionCardHtml(exam, currentItem)}
     <div class="single-nav">
       <button id="prev-question-btn" class="btn btn-secondary" type="button" ${prevItem ? '' : 'disabled'}>
         ← Câu trước
       </button>
-      <span class="keyboard-hint">Phím tắt: A–D / 1–4 để chọn · ← / → để chuyển câu</span>
+      <span class="keyboard-hint">${shortcutHint}</span>
       <button id="next-question-btn" class="btn btn-primary" type="button" ${nextItem ? '' : 'disabled'}>
         Câu tiếp theo →
       </button>
@@ -1221,7 +1283,7 @@ function bindEvents() {
     }
 
     const keyUpper = e.key.toUpperCase();
-    const indexMap = { '1': 0, '2': 1, '3': 2, '4': 3, A: 0, B: 1, C: 2, D: 3 };
+    const indexMap = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, A: 0, B: 1, C: 2, D: 3, E: 4 };
     if (Object.prototype.hasOwnProperty.call(indexMap, keyUpper)) {
       const optIdx = indexMap[keyUpper];
       const exam = getActiveExam();
@@ -1306,6 +1368,12 @@ async function loadBank(bankId) {
   dom.bankCount.textContent = `${app.questions.length} câu hỏi · ${qData.sourceFile}`;
   if (dom.createModalHint) {
     dom.createModalHint.innerHTML = `Đề ôn mới sẽ bao gồm <strong>toàn bộ ${app.questions.length} câu hỏi</strong> trong bộ đề hiện tại với thứ tự câu hỏi được xáo trộn ngẫu nhiên.`;
+  }
+  if (dom.shuffleOptionsLabel) {
+    dom.shuffleOptionsLabel.textContent =
+      getMaxOptionCount() > 4
+        ? 'Trộn luôn thứ tự đáp án A / B / C / D / E'
+        : 'Trộn luôn thứ tự đáp án A / B / C / D';
   }
 
   let serverState = null;

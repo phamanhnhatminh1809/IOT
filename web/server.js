@@ -110,6 +110,24 @@ function buildBankConfigs(options = {}) {
       ? path.join(path.dirname(options.statePath), 'state-liem-enhanced.json')
       : path.resolve(__dirname, 'data', 'state-liem-enhanced.json'));
 
+  const hoi50QuestionsPath =
+    options.hoi50QuestionsPath ||
+    path.resolve(__dirname, '..', 'IOT - De cua Hoi 50 cau - Dap an.md');
+  const hoi50StatePath =
+    options.hoi50StatePath ||
+    (options.statePath
+      ? path.join(path.dirname(options.statePath), 'state-hoi-50.json')
+      : path.resolve(__dirname, 'data', 'state-hoi-50.json'));
+
+  const hoi60QuestionsPath =
+    options.hoi60QuestionsPath ||
+    path.resolve(__dirname, '..', 'IOT - De cua Hoi 60 cau - Dap an.md');
+  const hoi60StatePath =
+    options.hoi60StatePath ||
+    (options.statePath
+      ? path.join(path.dirname(options.statePath), 'state-hoi-60.json')
+      : path.resolve(__dirname, 'data', 'state-hoi-60.json'));
+
   return [
     {
       id: 'basic',
@@ -147,9 +165,20 @@ function buildBankConfigs(options = {}) {
       filePath: advancedQuestionsPath,
       statePath: advancedStatePath,
     },
-    
-   
-   
+    {
+      id: 'hoi-50',
+      name: 'Đề của Hội 50 câu',
+      description: 'Ngân hàng 50 câu trắc nghiệm (A-E) đã kiểm duyệt và hiệu đính đáp án kèm giải thích',
+      filePath: hoi50QuestionsPath,
+      statePath: hoi50StatePath,
+    },
+    {
+      id: 'hoi-60',
+      name: 'Đề của Hội 60 câu',
+      description: 'Ngân hàng 60 câu kiểm tra IoT về kiến trúc, giao thức, Raspberry Pi/ESP32 và bảo mật OWASP',
+      filePath: hoi60QuestionsPath,
+      statePath: hoi60StatePath,
+    },
   ];
 }
 

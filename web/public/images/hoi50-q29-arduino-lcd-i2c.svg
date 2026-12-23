@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="640" height="270" role="img" aria-labelledby="q29-title">
+  <title id="q29-title">Sơ đồ kết nối Arduino Uno với màn hình LCD 16x2 qua chuẩn I2C</title>
+  <rect x="1" y="1" width="638" height="268" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- Arduino Uno board -->
+  <rect x="28" y="34" width="236" height="172" rx="10" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+  <rect x="18" y="58" width="24" height="36" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+  <rect x="18" y="150" width="24" height="28" rx="3" fill="#1e293b"/>
+  <text x="146" y="76" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">ARDUINO UNO</text>
+
+  <!-- ATmega chip -->
+  <rect x="86" y="106" width="120" height="28" rx="3" fill="#1e293b"/>
+  <text x="146" y="124" font-family="ui-monospace, monospace" font-size="10" fill="#cbd5e1" text-anchor="middle">ATmega328P</text>
+
+  <!-- Digital header bar (top) -->
+  <rect x="64" y="38" width="184" height="14" rx="2" fill="#0f172a"/>
+  <text x="156" y="61" font-family="ui-monospace, monospace" font-size="9" fill="#e0f2fe" text-anchor="middle">DIGITAL (PWM~) 13 .. 0</text>
+
+  <!-- Power & Analog pins (bottom) -->
+  <rect x="64" y="186" width="184" height="16" rx="2" fill="#0f172a"/>
+  <g font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">
+    <text x="92" y="181">5V</text>
+    <text x="128" y="181">GND</text>
+    <text x="182" y="181">A4</text>
+    <text x="220" y="181">A5</text>
+  </g>
+  <g font-family="ui-monospace, monospace" font-size="8.5" fill="#bae6fd" text-anchor="middle">
+    <text x="182" y="168">(SDA)</text>
+    <text x="220" y="168">(SCL)</text>
+  </g>
+  <g fill="#facc15">
+    <circle cx="92" cy="194" r="3.5"/>
+    <circle cx="128" cy="194" r="3.5"/>
+    <circle cx="182" cy="194" r="3.5"/>
+    <circle cx="220" cy="194" r="3.5"/>
+  </g>
+
+  <!-- LCD 16x2 module on right -->
+  <rect x="372" y="64" width="240" height="132" rx="8" fill="#15803d" stroke="#14532d" stroke-width="2"/>
+  <rect x="392" y="92" width="200" height="84" rx="5" fill="#84cc16" stroke="#365314" stroke-width="2"/>
+  <text x="492" y="128" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#1a2e05" text-anchor="middle">LCD 16x2</text>
+  <text x="492" y="150" font-family="ui-monospace, monospace" font-size="12" fill="#365314" text-anchor="middle">I2C Module</text>
+
+  <!-- I2C Backpack on top of LCD -->
+  <rect x="386" y="34" width="134" height="32" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="478" y="54" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#e2e8f0" text-anchor="middle">PCF8574 I2C</text>
+
+  <!-- 4 I2C pins on left edge of backpack -->
+  <g font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a" text-anchor="end">
+    <text x="374" y="42">GND</text>
+    <text x="374" y="56">VCC</text>
+    <text x="374" y="70">SDA</text>
+    <text x="374" y="84">SCL</text>
+  </g>
+  <g fill="#facc15">
+    <circle cx="386" cy="39" r="3.5"/>
+    <circle cx="386" cy="53" r="3.5"/>
+    <circle cx="386" cy="67" r="3.5"/>
+    <circle cx="386" cy="81" r="3.5"/>
+  </g>
+
+  <!-- Wires connecting Arduino Uno -> LCD I2C -->
+  <!-- 5V -> VCC (red) -->
+  <path d="M 92 194 L 92 238 L 320 238 L 320 53 L 386 53" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>
+  <!-- GND -> GND (black) -->
+  <path d="M 128 194 L 128 226 L 306 226 L 306 39 L 386 39" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- A4 (SDA) -> SDA (green) -->
+  <path d="M 182 194 L 182 214 L 334 214 L 334 67 L 386 67" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- A5 (SCL) -> SCL (blue) -->
+  <path d="M 220 194 L 220 202 L 348 202 L 348 81 L 386 81" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Legend at bottom -->
+  <g font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#334155">
+    <rect x="66" y="248" width="12" height="6" rx="2" fill="#dc2626"/><text x="84" y="255">5V → VCC</text>
+    <rect x="172" y="248" width="12" height="6" rx="2" fill="#0f172a"/><text x="190" y="255">GND → GND</text>
+    <rect x="292" y="248" width="12" height="6" rx="2" fill="#16a34a"/><text x="310" y="255">A4 → SDA</text>
+    <rect x="404" y="248" width="12" height="6" rx="2" fill="#2563eb"/><text x="422" y="255">A5 → SCL</text>
+  </g>
+</svg>

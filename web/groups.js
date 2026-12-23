@@ -164,6 +164,89 @@ const LIEM_QUESTION_GROUPS = [
 ];
 
 /**
+ * 5-group knowledge-domain mapping covering all 50 questions in "Đề của Hội 50 câu".
+ */
+const HOI_50_QUESTION_GROUPS = [
+  {
+    id: 'hoi50-g1',
+    name: 'Nhóm 1: Tổng quan, Kiến trúc và Thành phần hệ thống IoT',
+    shortName: '1. Tổng quan & Kiến trúc',
+    description:
+      'Định nghĩa, đặc điểm, mô hình kiến trúc, Cloud, Gateway, Analytics, giao diện người dùng và khối phần cứng IoT.',
+    questionIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+  },
+  {
+    id: 'hoi50-g2',
+    name: 'Nhóm 2: Truyền thông không dây IoT',
+    shortName: '2. Truyền thông không dây',
+    description:
+      'So sánh RFID thụ động, Zigbee, Wi-Fi (IEEE 802.11n) và mạng diện rộng công suất thấp LoRaWAN.',
+    questionIds: [14, 15, 16, 17],
+  },
+  {
+    id: 'hoi50-g3',
+    name: 'Nhóm 3: Chuẩn giao tiếp nối tiếp và Phần cứng',
+    shortName: '3. Giao tiếp & Phần cứng',
+    description:
+      'SPI, I2C, UART, khung truyền nối tiếp, full-duplex, mức điện áp TTL/RS-232, sơ đồ LED ma trận/LCD I2C, mã Arduino và ESP8266.',
+    questionIds: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 45, 49],
+  },
+  {
+    id: 'hoi50-g4',
+    name: 'Nhóm 4: Địa chỉ IP, Mô hình mạng và Phân loại mạng',
+    shortName: '4. Địa chỉ IP & Mạng',
+    description:
+      'IPv4, Public/Private IP tĩnh và động, thiết bị mạng, Topo vật lý/logic, mạng LAN/SAN/MAN/WAN và mô hình OSI/TCP-IP.',
+    questionIds: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 47, 48, 50],
+  },
+  {
+    id: 'hoi50-g5',
+    name: 'Nhóm 5: Giao thức tầng ứng dụng IoT',
+    shortName: '5. Giao thức ứng dụng',
+    description: 'Đặc điểm cốt lõi và mô hình hoạt động của MQTT, HTTP và CoAP.',
+    questionIds: [42, 44, 46],
+  },
+];
+
+/**
+ * 4-group knowledge-domain mapping covering all 60 questions in "Đề của Hội 60 câu".
+ */
+const HOI_60_QUESTION_GROUPS = [
+  {
+    id: 'hoi60-g1',
+    name: 'Nhóm 1: Tổng quan IoT, IoE và Ứng dụng',
+    shortName: '1. Tổng quan & Ứng dụng',
+    description:
+      'Khái niệm IoT/IoE của Cisco, tiến hóa IoT, cảm biến, thiết bị đeo Wearables, thách thức và ứng dụng y tế.',
+    questionIds: [3, 6, 8, 13, 17, 25, 27, 29, 37, 49, 50, 58],
+  },
+  {
+    id: 'hoi60-g2',
+    name: 'Nhóm 2: Công nghệ truyền thông, Giao thức và Cloud IoT',
+    shortName: '2. Truyền thông & Cloud',
+    description:
+      'RFID, NFC (13.56 MHz), Bluetooth (2.4 GHz), GSM, MQTT (Pub/Sub, QoS 2, Broker-Clients), AMQP/RabbitMQ và AWS IoT.',
+    questionIds: [1, 5, 14, 18, 22, 33, 36, 38, 45, 46, 51, 59],
+  },
+  {
+    id: 'hoi60-g3',
+    name: 'Nhóm 3: Lập trình Phần cứng IoT (Arduino, ESP32, Raspberry Pi, Flask)',
+    shortName: '3. Lập trình & Phần cứng',
+    description:
+      'Arduino Uno (setup/loop), ESP32 (FreeRTOS, MQTT_EVENT_HANDLER), RPi.GPIO (setup/output/PWM/interrupt) và Flask Web Server.',
+    questionIds: [4, 15, 19, 24, 26, 28, 30, 31, 35, 40, 42, 47, 48, 53, 55, 60],
+  },
+  {
+    id: 'hoi60-g4',
+    name: 'Nhóm 4: An toàn và Bảo mật hệ thống IoT (CIA và OWASP I1-I10)',
+    shortName: '4. An toàn & Bảo mật',
+    description:
+      'Mô hình bảo mật CIA & Authenticity, nguy cơ Capture/Disrupt, kịch bản tấn công và danh mục OWASP IoT I1 đến I10.',
+    questionIds: [2, 7, 9, 10, 11, 12, 16, 20, 21, 23, 32, 34, 39, 41, 43, 44, 52, 54, 56, 57],
+  },
+];
+
+/**
  * Align predefined knowledge groups with the parsed questions list,
  * assigning any extra ungrouped questions to a fallback group so 100% are covered.
  *
@@ -181,7 +264,11 @@ function buildQuestionGroups(questions, bankId = 'basic') {
       ? ADVANCED_QUESTION_GROUPS
       : bankId === 'liem' || bankId === 'liem-enhanced'
         ? LIEM_QUESTION_GROUPS
-        : QUESTION_GROUPS;
+        : bankId === 'hoi-50'
+          ? HOI_50_QUESTION_GROUPS
+          : bankId === 'hoi-60'
+            ? HOI_60_QUESTION_GROUPS
+            : QUESTION_GROUPS;
 
   for (const def of definitions) {
     const filteredIds = [];
@@ -228,5 +315,7 @@ module.exports = {
   QUESTION_GROUPS,
   ADVANCED_QUESTION_GROUPS,
   LIEM_QUESTION_GROUPS,
+  HOI_50_QUESTION_GROUPS,
+  HOI_60_QUESTION_GROUPS,
   buildQuestionGroups,
 };

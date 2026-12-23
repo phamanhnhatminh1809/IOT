@@ -157,6 +157,9 @@ code {
   display: grid;
   grid-template-columns: 1fr;
   gap: 6px;
+  max-height: 36vh;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .bank-tab-btn {
@@ -801,7 +804,59 @@ code {
   font-size: 1.05rem;
   font-weight: 600;
   margin: 0 0 16px;
-  white-space: pre-line;
+}
+
+.question-text p {
+  margin: 0 0 8px;
+}
+
+.question-text p:last-child {
+  margin-bottom: 0;
+}
+
+.question-code {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.question-code code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  word-break: normal;
+}
+
+.question-figure {
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.question-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.question-figure figcaption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .options-list {

@@ -60,9 +60,23 @@ function parseMarkdownQuestions(markdownText) {
     const options = [];
     const explanationSummaryParts = [];
     const optionExplanations = {};
+    let inCodeFence = false;
 
     for (let i = 1; i < lines.length; i += 1) {
-      const line = lines[i].trim();
+      const rawLine = lines[i].replace(/\r$/, '');
+      const line = rawLine.trim();
+
+      if (line.startsWith('```')) {
+        questionParts.push(line);
+        inCodeFence = !inCodeFence;
+        continue;
+      }
+
+      if (inCodeFence) {
+        questionParts.push(rawLine);
+        continue;
+      }
+
       if (!line || line === '---') {
         continue;
       }
@@ -74,7 +88,7 @@ function parseMarkdownQuestions(markdownText) {
         }
 
         const optExpMatch = quoteContent.match(
-          /^-\s*\*\*([A-D])(?:\s*\((Đúng|Sai)\))?\s*:?\*\*\s*:?\s*(.*)$/i
+          /^-\s*\*\*([A-E])(?:\s*\((Đúng|Sai)\))?\s*:?\*\*\s*:?\s*(.*)$/i
         );
         if (optExpMatch) {
           optionExplanations[optExpMatch[1].toUpperCase()] = optExpMatch[3].trim();
@@ -97,7 +111,7 @@ function parseMarkdownQuestions(markdownText) {
       if (optionMatch) {
         const isCorrect = optionMatch[1].toLowerCase() === 'x';
         const unwrapped = cleanOptionWrapper(optionMatch[2]);
-        const labelMatch = unwrapped.match(/^([A-D])\.\s*(.*)$/);
+        const labelMatch = unwrapped.match(/^([A-E])\.\s*(.*)$/);
         if (labelMatch) {
           options.push({
             label: labelMatch[1],
@@ -144,15 +158,19 @@ function loadQuestionsFromFile(filePath, options = {}) {
   const baseName = path.basename(filePath).toLowerCase();
   const bankId =
     options.bankId ||
-    (baseName.includes('mac dinh nang cao')
-      ? 'basic-enhanced'
-      : baseName.includes('liem nang cao')
-        ? 'liem-enhanced'
-        : baseName.includes('nang cao')
-          ? 'advanced'
-          : baseName.includes('liem')
-            ? 'liem'
-            : 'basic');
+    (baseName.includes('hoi 50')
+      ? 'hoi-50'
+      : baseName.includes('hoi 60')
+        ? 'hoi-60'
+        : baseName.includes('mac dinh nang cao')
+          ? 'basic-enhanced'
+          : baseName.includes('liem nang cao')
+            ? 'liem-enhanced'
+            : baseName.includes('nang cao')
+              ? 'advanced'
+              : baseName.includes('liem')
+                ? 'liem'
+                : 'basic');
   const { groups, questionToGroup } = buildQuestionGroups(questions, bankId);
 
   for (const q of questions) {

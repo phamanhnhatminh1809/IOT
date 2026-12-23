@@ -24,6 +24,8 @@ const LIEM_ENHANCED_MD = path.resolve(
   '..',
   'IOT - On tap cua Liem nang cao - Dap an.md'
 );
+const HOI_50_MD = path.resolve(__dirname, '..', '..', 'IOT - De cua Hoi 50 cau - Dap an.md');
+const HOI_60_MD = path.resolve(__dirname, '..', '..', 'IOT - De cua Hoi 60 cau - Dap an.md');
 
 describe('Markdown Answer Bank Parser', () => {
   it('parses all 115 questions cleanly without leftover HTML or markdown wrappers', () => {
@@ -452,6 +454,137 @@ describe('Markdown Answer Bank Parser', () => {
       assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
     }
   });
+
+  it('parses all 50 Hoi-50 questions (A-E) with corrected answers, code block, SVG images, and 5 groups', () => {
+    const result = loadQuestionsFromFile(HOI_50_MD);
+
+    assert.equal(result.total, 50);
+    assert.equal(result.bankId, 'hoi-50');
+    assert.equal(result.questions.length, 50);
+    assert.equal(result.sourceFile, 'IOT - De cua Hoi 50 cau - Dap an.md');
+
+    const hardcodedLetterRe = /\b(?:phương án|đáp án|lựa chọn|chọn)\s+[A-E]\b/i;
+
+    result.questions.forEach((q, idx) => {
+      assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
+      assert.ok(q.question.length > 10, `Question ${q.id} text should not be too short`);
+      assert.ok(!q.question.includes('\uFFFD'), `Replacement char in Hoi-50 Q${q.id}`);
+      assert.ok(
+        typeof q.explanation === 'string' && q.explanation.length > 15,
+        `Hoi-50 Q${q.id} should have non-empty explanation`
+      );
+      assert.ok(
+        !hardcodedLetterRe.test(q.explanation.replace(/`[^`]*`/g, '')),
+        `Hardcoded option letter in Hoi-50 Q${q.id} explanation`
+      );
+      assert.equal(q.options.length, 5, `Hoi-50 Q${q.id} should have 5 options A..E`);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D', 'E'],
+        `Hoi-50 Q${q.id} option labels must be A..E`
+      );
+      assert.equal(q.correctLabels.length, 1, `Hoi-50 Q${q.id} should have 1 correct answer`);
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Empty option ${opt.label} on Hoi-50 Q${q.id}`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span on Hoi-50 Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** on Hoi-50 Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('\uFFFD'), `Replacement char on Hoi-50 Q${q.id} ${opt.label}`);
+      }
+    });
+
+    const expectedCorrections = {
+      4: 'E',
+      7: 'E',
+      8: 'E',
+      9: 'D',
+      18: 'C',
+      21: 'A',
+      22: 'E',
+      24: 'B',
+      25: 'B',
+      27: 'A',
+      28: 'A',
+      30: 'B',
+      32: 'B',
+      33: 'A',
+      34: 'B',
+      35: 'C',
+      36: 'A',
+      37: 'B',
+      50: 'D',
+    };
+    for (const [idStr, letter] of Object.entries(expectedCorrections)) {
+      const q = result.questions[Number(idStr) - 1];
+      assert.equal(q.correctLabel, letter, `Expected Hoi-50 Q${idStr} correct answer ${letter}`);
+    }
+    assert.equal(result.questions[49].options[3].text, 'OSI Model');
+    assert.ok(result.questions[27].question.includes('/images/hoi50-q28-led-matrix-spi.svg'));
+    assert.ok(result.questions[28].question.includes('/images/hoi50-q29-arduino-lcd-i2c.svg'));
+    assert.ok(result.questions[44].question.includes('```cpp'));
+    assert.ok(result.questions[44].question.includes('digitalWrite(LED01, HIGH);'));
+
+    assert.equal(result.groups.length, 5);
+    assert.deepEqual(
+      result.groups.map((g) => g.questionIds.length),
+      [13, 4, 14, 16, 3]
+    );
+    const groupedIds = result.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 50);
+    assert.equal(new Set(groupedIds).size, 50);
+  });
+
+  it('parses all 60 Hoi-60 questions (A-D) with fixed typos, verified answers, and 4 groups', () => {
+    const result = loadQuestionsFromFile(HOI_60_MD);
+
+    assert.equal(result.total, 60);
+    assert.equal(result.bankId, 'hoi-60');
+    assert.equal(result.questions.length, 60);
+    assert.equal(result.sourceFile, 'IOT - De cua Hoi 60 cau - Dap an.md');
+
+    const expectedKey = [
+      'D', 'B', 'B', 'D', 'D', 'B', 'D', 'C', 'B', 'A',
+      'C', 'C', 'B', 'C', 'A', 'B', 'C', 'B', 'A', 'D',
+      'D', 'B', 'C', 'B', 'B', 'C', 'B', 'D', 'A', 'D',
+      'C', 'B', 'B', 'A', 'D', 'B', 'A', 'A', 'B', 'C',
+      'D', 'C', 'B', 'D', 'D', 'B', 'D', 'C', 'B', 'B',
+      'C', 'D', 'B', 'B', 'A', 'B', 'A', 'B', 'C', 'B',
+    ];
+
+    result.questions.forEach((q, idx) => {
+      assert.equal(q.id, idx + 1, `Expected sequential id ${idx + 1}`);
+      assert.equal(q.correctLabel, expectedKey[idx], `Expected Hoi-60 Q${q.id} answer ${expectedKey[idx]}`);
+      assert.equal(q.options.length, 4, `Hoi-60 Q${q.id} should have 4 options A..D`);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D']
+      );
+      assert.ok(
+        typeof q.explanation === 'string' && q.explanation.length > 15,
+        `Hoi-60 Q${q.id} should have non-empty explanation`
+      );
+      assert.ok(!q.question.includes('\uFFFD'), `Replacement char in Hoi-60 Q${q.id}`);
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0);
+        assert.ok(!opt.text.includes('<span'));
+        assert.ok(!opt.text.includes('**'));
+      }
+    });
+
+    assert.ok(result.questions[1].question.includes('Encryption/Integrity Verification'));
+    assert.equal(result.questions[4].options[1].text, 'Windows Azure.');
+    assert.equal(result.questions[4].options[2].text, 'Salesforce.');
+    assert.equal(result.questions[46].options[2].text, 'Windows IoT.');
+    assert.equal(result.questions[46].options[3].text, 'FreeRTOS.');
+
+    assert.equal(result.groups.length, 4);
+    assert.deepEqual(
+      result.groups.map((g) => g.questionIds.length),
+      [12, 12, 16, 20]
+    );
+    const groupedIds = result.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 60);
+    assert.equal(new Set(groupedIds).size, 60);
+  });
 });
 
 describe('Local HTTP Server API & Static Files', () => {
@@ -474,6 +607,8 @@ describe('Local HTTP Server API & Static Files', () => {
       liemQuestionsPath: LIEM_MD,
       basicEnhancedQuestionsPath: BASIC_ENHANCED_MD,
       liemEnhancedQuestionsPath: LIEM_ENHANCED_MD,
+      hoi50QuestionsPath: HOI_50_MD,
+      hoi60QuestionsPath: HOI_60_MD,
       statePath: tmpStatePath,
     });
 
@@ -481,7 +616,7 @@ describe('Local HTTP Server API & Static Files', () => {
     const addr = server.address();
     baseUrl = `http://127.0.0.1:${addr.port}`;
 
-    // 1. Static index.html
+    // 1. Static index.html and SVG wiring diagrams
     const htmlRes = await fetch(`${baseUrl}/`);
     assert.equal(htmlRes.status, 200);
     assert.match(htmlRes.headers.get('content-type'), /text\/html/);
@@ -489,29 +624,33 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.ok(html.includes('Ôn tập Trắc nghiệm IoT'));
     assert.ok(html.includes('id="bank-switcher"'));
 
-    // 2. GET /api/banks
+    for (const svgPath of [
+      '/images/hoi50-q28-led-matrix-spi.svg',
+      '/images/hoi50-q29-arduino-lcd-i2c.svg',
+    ]) {
+      const svgRes = await fetch(`${baseUrl}${svgPath}`);
+      assert.equal(svgRes.status, 200, `Expected 200 for ${svgPath}`);
+      assert.match(svgRes.headers.get('content-type'), /image\/svg\+xml/);
+    }
+
+    // 2. GET /api/banks (5 untouched existing banks + 2 new banks)
     const bRes = await fetch(`${baseUrl}/api/banks`);
     assert.equal(bRes.status, 200);
     const bData = await bRes.json();
     assert.equal(bData.defaultBankId, 'basic');
-    assert.equal(bData.banks.length, 5);
-    assert.equal(bData.banks[0].id, 'basic');
-    assert.equal(bData.banks[0].total, 115);
-    assert.equal(bData.banks[1].id, 'advanced');
-    assert.equal(bData.banks[1].total, 120);
-    assert.equal(bData.banks[1].available, true);
-    assert.equal(bData.banks[2].id, 'liem');
-    assert.equal(bData.banks[2].name, 'Ôn tập của Liêm');
-    assert.equal(bData.banks[2].total, 240);
-    assert.equal(bData.banks[2].available, true);
-    assert.equal(bData.banks[3].id, 'basic-enhanced');
-    assert.equal(bData.banks[3].name, 'Bộ đề mặc định nâng cao');
-    assert.equal(bData.banks[3].total, 115);
-    assert.equal(bData.banks[3].available, true);
-    assert.equal(bData.banks[4].id, 'liem-enhanced');
-    assert.equal(bData.banks[4].name, 'Ôn tập của Liêm nâng cao');
-    assert.equal(bData.banks[4].total, 240);
-    assert.equal(bData.banks[4].available, true);
+    assert.equal(bData.banks.length, 7);
+    assert.deepEqual(
+      bData.banks.map((b) => [b.id, b.name, b.total, b.available]),
+      [
+        ['basic', 'Đề kiểm tra của thầy', 115, true],
+        ['basic-enhanced', 'Đề kiểm tra của thầy nâng cao', 115, true],
+        ['liem', 'Đề ôn tập của trường', 240, true],
+        ['liem-enhanced', 'Đề ôn tập của trường nâng cao', 240, true],
+        ['advanced', 'Đề kiểm tra AI tạo dựa trên tài liệu trường', 120, true],
+        ['hoi-50', 'Đề của Hội 50 câu', 50, true],
+        ['hoi-60', 'Đề của Hội 60 câu', 60, true],
+      ]
+    );
 
     // 3. GET /api/questions (basic default + advanced + unknown 404)
     const qRes = await fetch(`${baseUrl}/api/questions`);
@@ -560,6 +699,26 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(qLeData.questions.length, 240);
     assert.equal(qLeData.groups.length, 5);
     assert.ok(qLeData.questions[0].explanation && qLeData.questions[0].explanation.length > 15);
+
+    const qHoi50Res = await fetch(`${baseUrl}/api/questions?bank=hoi-50`);
+    assert.equal(qHoi50Res.status, 200);
+    const qHoi50Data = await qHoi50Res.json();
+    assert.equal(qHoi50Data.bankId, 'hoi-50');
+    assert.equal(qHoi50Data.bankName, 'Đề của Hội 50 câu');
+    assert.equal(qHoi50Data.total, 50);
+    assert.equal(qHoi50Data.questions.length, 50);
+    assert.equal(qHoi50Data.questions[0].options.length, 5);
+    assert.equal(qHoi50Data.groups.length, 5);
+
+    const qHoi60Res = await fetch(`${baseUrl}/api/questions?bank=hoi-60`);
+    assert.equal(qHoi60Res.status, 200);
+    const qHoi60Data = await qHoi60Res.json();
+    assert.equal(qHoi60Data.bankId, 'hoi-60');
+    assert.equal(qHoi60Data.bankName, 'Đề của Hội 60 câu');
+    assert.equal(qHoi60Data.total, 60);
+    assert.equal(qHoi60Data.questions.length, 60);
+    assert.equal(qHoi60Data.questions[0].options.length, 4);
+    assert.equal(qHoi60Data.groups.length, 4);
 
     const qUnknownRes = await fetch(`${baseUrl}/api/questions?bank=unknown`);
     assert.equal(qUnknownRes.status, 404);
@@ -721,5 +880,65 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(sLeRes.status, 200);
     const sLeData = await sLeRes.json();
     assert.deepEqual(sLeData.state, leSampleState);
+
+    // 7. Isolated state for hoi-50 and hoi-60
+    const hoi50SampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'E' },
+          lastQuestionId: 2,
+        },
+      ],
+    };
+    const hoi60SampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'D', '2': 'B' },
+          lastQuestionId: 3,
+        },
+      ],
+    };
+    assert.equal(
+      (
+        await fetch(`${baseUrl}/api/state?bank=hoi-50`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hoi50SampleState),
+        })
+      ).status,
+      200
+    );
+    assert.equal(
+      (
+        await fetch(`${baseUrl}/api/state?bank=hoi-60`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hoi60SampleState),
+        })
+      ).status,
+      200
+    );
+    assert.deepEqual(
+      (await (await fetch(`${baseUrl}/api/state?bank=hoi-50`)).json()).state,
+      hoi50SampleState
+    );
+    assert.deepEqual(
+      (await (await fetch(`${baseUrl}/api/state?bank=hoi-60`)).json()).state,
+      hoi60SampleState
+    );
   });
 });
