@@ -18,6 +18,12 @@ const BASIC_ENHANCED_MD = path.resolve(
   '..',
   'IOT - On tap mac dinh nang cao - Dap an.md'
 );
+const LIEM_ENHANCED_MD = path.resolve(
+  __dirname,
+  '..',
+  '..',
+  'IOT - On tap cua Liem nang cao - Dap an.md'
+);
 
 describe('Markdown Answer Bank Parser', () => {
   it('parses all 115 questions cleanly without leftover HTML or markdown wrappers', () => {
@@ -304,6 +310,11 @@ describe('Markdown Answer Bank Parser', () => {
     assert.equal(enhanced.sourceFile, 'IOT - On tap mac dinh nang cao - Dap an.md');
 
     let longestStrict = 0;
+    const bilingualIds = new Set([
+      2, 4, 5, 6, 7, 8, 9, 14, 17, 18, 21, 22, 24, 31, 38, 40,
+      42, 46, 47, 49, 51, 53, 68, 72, 74, 79, 80,
+      83, 84, 90, 92, 94, 95, 96, 97, 98, 99, 100, 106, 111, 112, 113,
+    ]);
 
     enhanced.questions.forEach((q, idx) => {
       const origQ = orig.questions[idx];
@@ -314,6 +325,7 @@ describe('Markdown Answer Bank Parser', () => {
       assert.equal(q.options.length, 4);
 
       const lens = {};
+      const hasParen = {};
       for (const opt of q.options) {
         assert.ok(opt.text.length > 0, `Empty option ${opt.label} on Q${q.id}`);
         assert.equal(opt.explanation, null, `Option explanation should stay null on Q${q.id} ${opt.label}`);
@@ -323,6 +335,22 @@ describe('Markdown Answer Bank Parser', () => {
         assert.ok(!opt.text.includes('\uFFFD'), `Replacement char on Q${q.id} ${opt.label}`);
         assert.ok(!/tụcc|họcc/i.test(opt.text), `Typo found on Q${q.id} ${opt.label}`);
         lens[opt.label] = opt.text.replace(/`/g, '').trim().length;
+        hasParen[opt.label] = /\([^)]+\)/.test(opt.text);
+      }
+
+      if (bilingualIds.has(q.id)) {
+        assert.ok(
+          ['A', 'B', 'C', 'D'].every((l) => hasParen[l]),
+          `Expected 4/4 bilingual parentheticals on Q${q.id}`
+        );
+      } else {
+        const wrongHasParen = ['A', 'B', 'C', 'D']
+          .filter((l) => l !== q.correctLabel)
+          .some((l) => hasParen[l]);
+        assert.ok(
+          !(hasParen[q.correctLabel] && !wrongHasParen),
+          `Parenthetical tell on Q${q.id}: only correct option has (...)`
+        );
       }
 
       const cLen = lens[q.correctLabel];
@@ -341,6 +369,88 @@ describe('Markdown Answer Bank Parser', () => {
     const groupedIds = enhanced.groups.flatMap((g) => g.questionIds);
     assert.equal(groupedIds.length, 115);
     assert.equal(new Set(groupedIds).size, 115);
+  });
+
+  it('parses all 240 Liem-enhanced questions with verbatim stems, correct texts, explanations, and balanced options', () => {
+    const orig = loadQuestionsFromFile(LIEM_MD);
+    const enhanced = loadQuestionsFromFile(LIEM_ENHANCED_MD);
+
+    assert.equal(enhanced.total, 240);
+    assert.equal(enhanced.bankId, 'liem-enhanced');
+    assert.equal(enhanced.questions.length, 240);
+    assert.equal(enhanced.sourceFile, 'IOT - On tap cua Liem nang cao - Dap an.md');
+
+    const dist = { A: 0, B: 0, C: 0, D: 0 };
+    let longestStrict = 0;
+
+    enhanced.questions.forEach((q, idx) => {
+      const origQ = orig.questions[idx];
+      const origCorrectOpt = origQ.options.find((o) => o.label === origQ.correctLabel);
+      const newCorrectOpt = q.options.find((o) => o.label === q.correctLabel);
+
+      assert.equal(q.id, origQ.id);
+      assert.equal(q.question, origQ.question, `Stem mismatch on Q${q.id}`);
+      assert.equal(newCorrectOpt.text, origCorrectOpt.text, `Correct option text mismatch on Q${q.id}`);
+      assert.equal(q.explanation, origQ.explanation, `Explanation mismatch on Q${q.id}`);
+      assert.equal(q.options.length, 4);
+      assert.deepEqual(
+        q.options.map((o) => o.label),
+        ['A', 'B', 'C', 'D']
+      );
+      assert.equal(q.correctLabels.length, 1);
+      dist[q.correctLabel] += 1;
+
+      const texts = q.options.map((o) => o.text.trim().toLowerCase());
+      assert.equal(new Set(texts).size, 4, `Duplicate option texts on Q${q.id}`);
+
+      const lens = {};
+      const hasParen = {};
+      for (const opt of q.options) {
+        assert.ok(opt.text.length > 0, `Empty option ${opt.label} on Q${q.id}`);
+        assert.ok(!opt.text.includes('<span'), `Leftover <span on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('</span>'), `Leftover </span> on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('**'), `Leftover ** on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('\uFFFD'), `Replacement char on Q${q.id} ${opt.label}`);
+        assert.ok(!opt.text.includes('## '), `Heading leaked into Q${q.id} ${opt.label}`);
+        lens[opt.label] = opt.text.replace(/`/g, '').trim().length;
+        hasParen[opt.label] = /\([^)]+\)/.test(opt.text);
+      }
+
+      if (/\([^)]+\)/.test(origCorrectOpt.text)) {
+        assert.ok(
+          ['A', 'B', 'C', 'D'].every((l) => hasParen[l]),
+          `Expected 4/4 parenthetical symmetry on Q${q.id}`
+        );
+      }
+
+      const cLen = lens[q.correctLabel];
+      const wLens = ['A', 'B', 'C', 'D'].filter((l) => l !== q.correctLabel).map((l) => lens[l]);
+      const avgW = wLens.reduce((a, b) => a + b, 0) / 3;
+      assert.ok(cLen / avgW <= 1.5, `Q${q.id} length ratio ${(cLen / avgW).toFixed(2)} exceeds 1.50`);
+      if (cLen > Math.max(...wLens)) longestStrict += 1;
+    });
+
+    assert.ok(
+      longestStrict / enhanced.questions.length <= 0.3,
+      `Strictly-longest correct rate ${(longestStrict / enhanced.questions.length).toFixed(2)} exceeds 0.30`
+    );
+
+    for (const letter of ['A', 'B', 'C', 'D']) {
+      assert.ok(dist[letter] >= 55, `Expected balanced count >= 55 for ${letter}, got ${dist[letter]}`);
+    }
+
+    assert.equal(enhanced.groups.length, 5);
+    assert.deepEqual(
+      enhanced.groups.map((g) => g.questionIds.length),
+      [50, 48, 47, 49, 46]
+    );
+    const groupedIds = enhanced.groups.flatMap((g) => g.questionIds);
+    assert.equal(groupedIds.length, 240);
+    assert.equal(new Set(groupedIds).size, 240);
+    for (const q of enhanced.questions) {
+      assert.ok(q.groupId && q.groupId.startsWith('liem-clo'), `Expected liem-clo* groupId on Q${q.id}`);
+      assert.ok(q.groupName, `Missing groupName on Q${q.id}`);
+    }
   });
 });
 
@@ -363,6 +473,7 @@ describe('Local HTTP Server API & Static Files', () => {
       advancedQuestionsPath: ADVANCED_MD,
       liemQuestionsPath: LIEM_MD,
       basicEnhancedQuestionsPath: BASIC_ENHANCED_MD,
+      liemEnhancedQuestionsPath: LIEM_ENHANCED_MD,
       statePath: tmpStatePath,
     });
 
@@ -383,7 +494,7 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bRes.status, 200);
     const bData = await bRes.json();
     assert.equal(bData.defaultBankId, 'basic');
-    assert.equal(bData.banks.length, 4);
+    assert.equal(bData.banks.length, 5);
     assert.equal(bData.banks[0].id, 'basic');
     assert.equal(bData.banks[0].total, 115);
     assert.equal(bData.banks[1].id, 'advanced');
@@ -397,6 +508,10 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(bData.banks[3].name, 'Bộ đề mặc định nâng cao');
     assert.equal(bData.banks[3].total, 115);
     assert.equal(bData.banks[3].available, true);
+    assert.equal(bData.banks[4].id, 'liem-enhanced');
+    assert.equal(bData.banks[4].name, 'Ôn tập của Liêm nâng cao');
+    assert.equal(bData.banks[4].total, 240);
+    assert.equal(bData.banks[4].available, true);
 
     // 3. GET /api/questions (basic default + advanced + unknown 404)
     const qRes = await fetch(`${baseUrl}/api/questions`);
@@ -436,6 +551,15 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(qBeData.questions.length, 115);
     assert.equal(qBeData.groups.length, 7);
     assert.equal(qBeData.questions[0].explanation, null);
+
+    const qLeRes = await fetch(`${baseUrl}/api/questions?bank=liem-enhanced`);
+    assert.equal(qLeRes.status, 200);
+    const qLeData = await qLeRes.json();
+    assert.equal(qLeData.bankId, 'liem-enhanced');
+    assert.equal(qLeData.total, 240);
+    assert.equal(qLeData.questions.length, 240);
+    assert.equal(qLeData.groups.length, 5);
+    assert.ok(qLeData.questions[0].explanation && qLeData.questions[0].explanation.length > 15);
 
     const qUnknownRes = await fetch(`${baseUrl}/api/questions?bank=unknown`);
     assert.equal(qUnknownRes.status, 404);
@@ -520,6 +644,22 @@ describe('Local HTTP Server API & Static Files', () => {
       ],
     };
 
+    const leSampleState = {
+      version: 1,
+      nextExamNumber: 1,
+      activeExamId: 'default',
+      exams: [
+        {
+          id: 'default',
+          name: 'Đề ôn mặc định',
+          isDefault: true,
+          questionOrder: [1, 2, 3],
+          answers: { '1': 'C', '2': 'A' },
+          lastQuestionId: 2,
+        },
+      ],
+    };
+
     const putRes = await fetch(`${baseUrl}/api/state`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -550,6 +690,13 @@ describe('Local HTTP Server API & Static Files', () => {
     });
     assert.equal(putBeRes.status, 200);
 
+    const putLeRes = await fetch(`${baseUrl}/api/state?bank=liem-enhanced`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(leSampleState),
+    });
+    assert.equal(putLeRes.status, 200);
+
     const sRes2 = await fetch(`${baseUrl}/api/state`);
     assert.equal(sRes2.status, 200);
     const sData2 = await sRes2.json();
@@ -569,5 +716,10 @@ describe('Local HTTP Server API & Static Files', () => {
     assert.equal(sBeRes.status, 200);
     const sBeData = await sBeRes.json();
     assert.deepEqual(sBeData.state, beSampleState);
+
+    const sLeRes = await fetch(`${baseUrl}/api/state?bank=liem-enhanced`);
+    assert.equal(sLeRes.status, 200);
+    const sLeData = await sLeRes.json();
+    assert.deepEqual(sLeData.state, leSampleState);
   });
 });

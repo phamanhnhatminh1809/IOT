@@ -101,6 +101,15 @@ function buildBankConfigs(options = {}) {
       ? path.join(path.dirname(options.statePath), 'state-basic-enhanced.json')
       : path.resolve(__dirname, 'data', 'state-basic-enhanced.json'));
 
+  const liemEnhancedQuestionsPath =
+    options.liemEnhancedQuestionsPath ||
+    path.resolve(__dirname, '..', 'IOT - On tap cua Liem nang cao - Dap an.md');
+  const liemEnhancedStatePath =
+    options.liemEnhancedStatePath ||
+    (options.statePath
+      ? path.join(path.dirname(options.statePath), 'state-liem-enhanced.json')
+      : path.resolve(__dirname, 'data', 'state-liem-enhanced.json'));
+
   return [
     {
       id: 'basic',
@@ -129,6 +138,14 @@ function buildBankConfigs(options = {}) {
       description: '115 câu bộ mặc định giữ nguyên câu hỏi, chuẩn hóa 4 đáp án cân bằng',
       filePath: basicEnhancedQuestionsPath,
       statePath: basicEnhancedStatePath,
+    },
+    {
+      id: 'liem-enhanced',
+      name: 'Ôn tập của Liêm nâng cao',
+      description:
+        '240 câu ôn tập của Liêm giữ nguyên câu hỏi và đáp án đúng, chuẩn hóa 3 phương án nhiễu',
+      filePath: liemEnhancedQuestionsPath,
+      statePath: liemEnhancedStatePath,
     },
   ];
 }

@@ -175,11 +175,11 @@ function buildQuestionGroups(questions, bankId = 'basic') {
   const assigned = new Set();
   const questionToGroup = new Map();
   const groups = [];
-  // Both 'basic' and 'basic-enhanced' share the 7-group QUESTION_GROUPS mapping.
+  // Both 'basic'/'basic-enhanced' and 'liem'/'liem-enhanced' share their respective group mappings.
   const definitions =
     bankId === 'advanced'
       ? ADVANCED_QUESTION_GROUPS
-      : bankId === 'liem'
+      : bankId === 'liem' || bankId === 'liem-enhanced'
         ? LIEM_QUESTION_GROUPS
         : QUESTION_GROUPS;
 

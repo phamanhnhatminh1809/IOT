@@ -16,10 +16,10 @@ Trong tiêu chuẩn NIST SP 800-232, đặc tính kỹ thuật nào phân biệt
 ### Câu 2
 Đâu là lý do cốt lõi về mặt vật lý vô tuyến và kiến trúc mạng giúp Z-Wave Long Range (LR) đạt được khoảng cách truyền tải lên tới hơn 1 dặm (1.6 km) so với Z-Wave Classic?
 
-- [ ] A. Cải tiến điều chế FSK/GFSK kết hợp mở rộng số bước nhảy tối đa trong mạng lưới Mesh lên tới 4000 nút.
-- [ ] B. Chuyển dải tần từ băng tần Sub-GHz lên băng tần 2.4 GHz nhằm tận dụng bộ khuếch đại ăng-ten đa hướng.
-- [ ] C. Tích hợp ngăn xếp IPv6 trực tiếp vào lớp MAC để giảm suy hao gói tin khi truyền xuyên qua tường dày.
-- [x] <span style="color: red;">**D. Dùng điều chế DSSS OQPSK, chuyển từ Mesh sang kiến trúc hình sao và nâng cao công suất phát vô tuyến.**</span>
+- [ ] A. Cải tiến điều chế (FSK/GFSK) kết hợp tăng số bước nhảy (hop) trong mạng lưới (Mesh) lên 4000 nút.
+- [ ] B. Chuyển dải tần từ băng (Sub-GHz) lên băng tần (2.4 GHz) nhằm tận dụng ăng-ten khuếch đại đa hướng.
+- [ ] C. Tích hợp giao thức (IPv6) trực tiếp vào lớp (MAC layer) để giảm suy hao gói tin khi xuyên tường dày.
+- [x] <span style="color: red;">**D. Dùng DSSS OQPSK, bỏ mạng lưới (mesh) sang kiến trúc hình sao (star topology) và tăng công suất phát.**</span>
 
 ---
 
@@ -36,60 +36,60 @@ Trong giao thức quản trị thiết bị Lightweight M2M (LwM2M), sự kết 
 ### Câu 4
 Trong quá trình thiết bị ủy quyền (Commissioner) xét duyệt một thiết bị mới tham gia vào mạng nội bộ của chuẩn Matter (Fabric), vai trò của Sổ cái Tuân thủ Phân tán (DCL) là gì?
 
-- [ ] A. Lưu trữ tập trung khóa riêng của các chứng thư LDevID để phục vụ quá trình xác thực chéo mTLS.
-- [x] <span style="color: red;">**B. Lưu trữ tham chiếu phi tập trung các tổ chức PAA hợp lệ để xác minh chuỗi chứng chỉ DAC.**</span>
-- [ ] C. Đóng vai trò máy chủ Bootstrapping cấp phát động địa chỉ IPv6 cho các nút mạng Thread mới.
-- [ ] D. Duy trì danh sách thu hồi chứng chỉ cục bộ giúp tự động khóa thiết bị khi bị tấn công nội bộ.
+- [ ] A. Lưu trữ khóa riêng (private key) của mọi chứng thư LDevID để phục vụ xác thực chéo (mTLS).
+- [x] <span style="color: red;">**B. Ghi nhận tổ chức chứng nhận (PAA) hợp lệ, giúp xác minh chứng chỉ DAC (Device Attestation Certificate).**</span>
+- [ ] C. Hoạt động như máy chủ khởi tạo (Bootstrapping) cấp phát động địa chỉ (IPv6) cho các nút Thread mới.
+- [ ] D. Lưu danh sách thu hồi chứng chỉ (CRL) cục bộ nhằm khóa thiết bị khi có di chuyển ngang (lateral movement).
 
 ---
 
 ### Câu 5
 Khi truyền tải một bản cập nhật cấu hình có kích thước 4 KB trên một mạng IoT có tỷ lệ tổn hao (lossy network) cao, tại sao tính năng Block-Wise Transfers của CoAP lại mang tính sống còn?
 
-- [ ] A. MQTT sẽ tự động chia nhỏ bản tin 4 KB ở mức QoS 2, làm phát sinh nhiều vòng bắt tay TCP không cần thiết.
-- [ ] B. Cơ chế này mã hóa từng khối bằng Ascon-Hash256, chống tấn công trung gian tốt hơn lớp TLS của MQTT.
-- [x] <span style="color: red;">**C. CoAP chạy trên UDP nên cần chia nhỏ gói tin ở tầng ứng dụng để tránh phân mảnh IP khi vượt ngưỡng MTU.**</span>
-- [ ] D. MQTT giới hạn kích thước phần dữ liệu ở mức 2 byte nên không truyền được tệp cấu hình lớn hơn 1500 byte.
+- [ ] A. MQTT sẽ chia nhỏ gói 4 KB ở QoS 2, tiêu tốn quá nhiều vòng bắt tay TCP thừa (TCP handshake).
+- [ ] B. Cơ chế này mã hóa từng khối bằng Ascon-Hash256, chống tấn công trung gian (Man-in-the-Middle) tốt hơn TLS.
+- [x] <span style="color: red;">**C. CoAP dùng UDP nên cần chia nhỏ gói ứng dụng để tránh phân mảnh ở lớp mạng (IP layer) vượt 1500 bytes.**</span>
+- [ ] D. MQTT giới hạn tải trọng tối đa ở 2 byte chỉ chứa phần tiêu đề (header overhead) nên không gửi tệp lớn.
 
 ---
 
 ### Câu 6
 Một đặc điểm kiến trúc phần mềm cốt lõi nào của framework TensorFlow Lite for Microcontrollers (TFLM) giúp nó có thể hoạt động an toàn và không bị tràn bộ nhớ trên các vi điều khiển chỉ có 64 KB RAM?
 
-- [ ] A. Tự động đẩy tác vụ tính toán lên cụm máy chủ cục bộ qua CoAP khi mức dùng RAM vượt quá 90%.
-- [ ] B. Mở rộng RAM ảo lên bộ nhớ Flash SPI thông qua trình cấp phát động malloc chuyên cho vi điều khiển.
-- [ ] C. Dùng bộ thu gom rác thời gian thực để giải phóng liên tục các mảng tensor dữ liệu cảm biến đã xử lý.
-- [x] <span style="color: red;">**D. Dùng bộ cấp phát vùng nhớ tĩnh arena, tránh gọi malloc lúc chạy nhằm loại bỏ phân mảnh bộ nhớ.**</span>
+- [ ] A. Chuyển hướng tính toán (Offloading) lên đám mây cục bộ (local cloud) qua CoAP khi RAM đạt ngưỡng 90%.
+- [ ] B. Cấp phát bộ nhớ động (dynamic allocation) dùng hàm (malloc) mở rộng RAM ảo trên bộ nhớ Flash SPI.
+- [ ] C. Tích hợp thu gom rác (garbage collection) thời gian thực để dọn dẹp các mảng dữ liệu (tensor) cũ.
+- [x] <span style="color: red;">**D. Cấp phát tĩnh (static arena allocator), tránh malloc khi chạy (runtime) để ngừa phân mảnh.**</span>
 
 ---
 
 ### Câu 7
 Theo hướng dẫn NIST SP 800-207, tại sao việc triển khai Kiến trúc Zero Trust (ZTA) bằng cách chỉ kiểm soát cổng truy cập trung tâm lại được coi là không đầy đủ nếu thiếu đi kỹ thuật Vi phân đoạn (micro-segmentation)?
 
-- [ ] A. Cổng trung tâm không hỗ trợ giao thức EST hoặc BRSKI để tự động cấp phát chứng thư IDevID khi khởi động.
-- [x] <span style="color: red;">**B. Cổng trung tâm chủ yếu kiểm soát lưu lượng Bắc-Nam, còn vi phân đoạn chặn di chuyển ngang nội bộ.**</span>
-- [ ] C. Vi phân đoạn là cơ chế duy nhất cho phép chuyển đổi giữa MQTT và CoAP theo chất lượng đường truyền.
-- [ ] D. Nếu thiếu vi phân đoạn, hệ thống không thể thiết lập gốc tin cậy trên thiết bị không gắn chip TPM 2.0.
+- [ ] A. Cổng trung tâm không hỗ trợ giao thức (EST/BRSKI) để tự cấp phát chứng thư (IDevID) khi xuất xưởng.
+- [x] <span style="color: red;">**B. ZTA kiểm soát Bắc-Nam (north-south), vi phân đoạn chặn ngang (lateral movement) luồng (east-west traffic).**</span>
+- [ ] C. Vi phân đoạn là cơ chế giúp chuyển đổi linh hoạt giữa giao thức (TCP/UDP) theo chất lượng liên kết (radio link).
+- [ ] D. Thiếu vi phân đoạn, ZTA không bảo vệ được gốc tín nhiệm (Root of Trust) khi thiết bị không có chip (TPM 2.0).
 
 ---
 
 ### Câu 8
 Điểm thay đổi mang tính nền tảng nhất trong hướng dẫn an ninh mạng mới của FDA (hiệu lực từ tháng 3/2023) làm thay đổi triết lý thiết kế của các nhà sản xuất thiết bị IoMT là gì?
 
-- [ ] A. Chuyển toàn bộ dữ liệu sinh tồn từ mạng WBAN lên đám mây công cộng để chạy AI phát hiện bất thường liên tục.
-- [x] <span style="color: red;">**B. Chuyển trọng tâm từ xác suất lỗi phần cứng sang khả năng bị khai thác và tích hợp bảo mật vào QMS.**</span>
-- [ ] C. Đánh giá rủi ro theo xác suất lỗi của thuật toán mã hóa và cấm kết nối vô tuyến với thiết bị cấy ghép.
-- [ ] D. Yêu cầu mọi thiết bị chuyển từ chuẩn WBAN sang băng tần 2.4 GHz thương mại để dễ xuất danh mục SBOM.
+- [ ] A. Chuyển toàn bộ dữ liệu sinh tồn (vitals) lên đám mây công cộng (Public Cloud) để chạy AI liên tục.
+- [x] <span style="color: red;">**B. Chuyển sang đánh giá khả năng bị khai thác (exploitability) và nhúng bảo mật vào hệ thống (QMS).**</span>
+- [ ] C. Đánh giá theo xác suất lỗi (probability) của thuật toán mã hóa và cấm kết nối vô tuyến (wireless).
+- [ ] D. Bắt buộc chuyển từ chuẩn WBAN (IEEE 802.15.6) sang băng 2.4 GHz để dễ trích xuất danh mục (SBOM).
 
 ---
 
 ### Câu 9
 Công nghệ Hàm không thể sao chép vật lý (PUF) vô hiệu hóa kỹ thuật tấn công trích xuất khóa bảo mật từ vi mạch bằng phương thức nào?
 
-- [x] <span style="color: red;">**A. Không lưu khóa trong bộ nhớ Flash mà sinh khóa từ biến thiên vật lý vi mô silicon khi nhận thách thức.**</span>
-- [ ] B. Lưu khóa công khai trên đám mây và luân chuyển khóa động từng mili-giây thông qua giao thức Diffie-Hellman.
-- [ ] C. Dùng thuật toán ASCON-AEAD128 mã hóa liên tục toàn bộ EEPROM khiến tin tặc không thể đọc dữ liệu gốc.
-- [ ] D. Tự động ngắt mạch phá hủy vi điều khiển ngay khi cảm biến phát hiện dấu hiệu rò rỉ điện từ bất thường.
+- [x] <span style="color: red;">**A. Sinh khóa từ vi mô silicon khi nhận thách thức (challenge), không lưu (Flash/EEPROM).**</span>
+- [ ] B. Đưa khóa công khai (public key) lên đám mây và xoay khóa động bằng giao thức (Diffie-Hellman).
+- [ ] C. Dùng ASCON-AEAD128 mã hóa liên tục vùng nhớ (EEPROM) để tin tặc không đọc được bản mã (ciphertext).
+- [ ] D. Phá hủy vật lý vi mạch (Tamper-Destruct) khi phát hiện rò rỉ từ tấn công kênh kề (SCA).
 
 ---
 
@@ -136,10 +136,10 @@ Trong hệ sinh thái IoT, bốn trụ cột chính bao gồm: đối tượng, 
 ### Câu 14
 Đặc trưng cho phép bất kỳ đối tượng nào cũng có thể kết nối vào hạ tầng mạng toàn cầu được gọi là gì?
 
-- [ ] A. Sự không đồng nhất
-- [x] <span style="color: red;">**B. Tính liên kết mạng**</span>
-- [ ] C. Khả năng mở rộng lớn
-- [ ] D. Sự thay đổi trạng thái
+- [ ] A. Sự không đồng nhất (Heterogeneity)
+- [x] <span style="color: red;">**B. Tính liên kết mạng (Interconnectivity)**</span>
+- [ ] C. Quy mô khổng lồ (Enormous scale)
+- [ ] D. Sự thay đổi động (Dynamic changes)
 
 ---
 
@@ -166,10 +166,10 @@ Sự không đồng nhất (heterogeneity) trong IoT mang ý nghĩa gì?
 ### Câu 17
 Thuật ngữ nào mô tả bản sao của một vật thể vật lý trên không gian mạng?
 
-- [ ] A. Bản sao lưu đám mây
-- [ ] B. Thực thể kết nối ảo
-- [ ] C. Máy chủ ảo hóa biên
-- [x] <span style="color: red;">**D. Bản sao kỹ thuật số**</span>
+- [ ] A. Đám mây vật lý (Physical cloud)
+- [ ] B. Thực thể ảo (Virtual entity)
+- [ ] C. Máy ảo biên (Edge virtual machine)
+- [x] <span style="color: red;">**D. Bản sao kỹ thuật số (Digital twin)**</span>
 
 ---
 
@@ -216,10 +216,10 @@ Kiến trúc tham chiếu ISO/IEC 30141:2018 áp dụng phương pháp thiết k
 ### Câu 22
 Các "dịch vụ gắn liền với vật thể" (object-related services) trong IoT phải tuân thủ điều kiện nghiêm ngặt nào?
 
-- [ ] A. Sử dụng đường truyền cáp quang chuyên dụng cho từng nút
-- [ ] B. Áp dụng giao thức HTTP cho toàn bộ kết nối nội bộ mạng
-- [ ] C. Lưu trữ và xử lý tập trung dữ liệu trên nền tảng đám mây
-- [x] <span style="color: red;">**D. Bảo vệ quyền riêng tư và bảo đảm mạch lạc về ngữ nghĩa**</span>
+- [ ] A. Kết nối trực tiếp qua cáp quang chuyên dụng (optical fiber)
+- [ ] B. Tương thích giao thức không trạng thái (stateless HTTP)
+- [ ] C. Đẩy xử lý tập trung lên đám mây (cloud offloading)
+- [x] <span style="color: red;">**D. Bảo vệ quyền riêng tư và mạch lạc ngữ nghĩa (semantic coherence)**</span>
 
 ---
 
@@ -236,10 +236,10 @@ Mục đích cốt lõi của việc chia hệ thống thành 4 góc nhìn trong
 ### Câu 24
 Cơ chế khởi động an toàn (secure boot) và quy trình phát hiện thiết bị thường được đặt nền móng tại lớp nào trong hệ thống IoT?
 
-- [ ] A. Lớp Kinh doanh và quản trị
-- [x] <span style="color: red;">**B. Lớp Cảm nhận và thiết bị**</span>
-- [ ] C. Lớp Mạng và truyền dẫn
-- [ ] D. Lớp Ứng dụng người dùng
+- [ ] A. Lớp Kinh doanh (Business Layer)
+- [x] <span style="color: red;">**B. Lớp Cảm nhận (Perception/Device Layer)**</span>
+- [ ] C. Lớp Mạng (Network/Transport Layer)
+- [ ] D. Lớp Ứng dụng (Application Layer)
 
 ---
 
@@ -306,10 +306,10 @@ Mô hình nào bổ sung thêm "Lớp Kinh doanh" (Business Layer)?
 ### Câu 31
 Sự khác biệt chính của kiến trúc 4 lớp so với 3 lớp là bổ sung thêm lớp nào?
 
-- [ ] A. Lớp Giao vận dữ liệu
-- [ ] B. Lớp Quản lý năng lượng
-- [ ] C. Lớp Điều phối thiết bị
-- [x] <span style="color: red;">**D. Lớp Xử lý dữ liệu**</span>
+- [ ] A. Lớp Giao vận (Transport Layer)
+- [ ] B. Lớp Năng lượng (Power Layer)
+- [ ] C. Lớp Cảm nhận (Perception Layer)
+- [x] <span style="color: red;">**D. Lớp Xử lý (Processing Layer)**</span>
 
 ---
 
@@ -376,10 +376,10 @@ Dung lượng RAM phổ biến để các framework TinyML (như TFLM) có thể
 ### Câu 38
 Framework nào sau đây biên dịch mô hình AI thành mã C tĩnh, sử dụng cấp phát bộ nhớ tĩnh (không dùng malloc) cho vi điều khiển?
 
-- [x] <span style="color: red;">**A. TensorFlow Lite Micro**</span>
-- [ ] B. Apache Hadoop YARN
-- [ ] C. AWS IoT Greengrass
-- [ ] D. PyTorch Serve Cloud
+- [x] <span style="color: red;">**A. TensorFlow Lite for Microcontrollers (TFLM)**</span>
+- [ ] B. Apache Hadoop MapReduce Framework (Hadoop)
+- [ ] C. AWS IoT Greengrass Core Runtime (Greengrass)
+- [ ] D. PyTorch Distributed Cloud Serving (TorchServe)
 
 ---
 
@@ -396,10 +396,10 @@ Việc ứng dụng điện toán biên mang lại lợi ích gì về mặt bă
 ### Câu 40
 Trong điện toán biên IoT, kỹ thuật nào thường dùng để nén các mô hình AI đồ sộ vừa với vi điều khiển?
 
-- [ ] A. Load balancing và Auto-scaling
-- [ ] B. Hypervisor và Containerization
-- [x] <span style="color: red;">**C. Quantization và Pruning mô hình**</span>
-- [ ] D. Symmetric và Asymmetric encryption
+- [ ] A. Load balancing (cân bằng tải) và Sharding (phân mảnh)
+- [ ] B. Virtualization (ảo hóa) và Sandboxing (cô lập tiến trình)
+- [x] <span style="color: red;">**C. Quantization (lượng tử hóa) và Pruning (cắt tỉa)**</span>
+- [ ] D. Encryption (mã hóa khóa) và Hashing (băm toàn vẹn)
 
 ---
 
@@ -416,10 +416,10 @@ Hai giao thức nhắn tin tiêu chuẩn và phổ biến nhất trong IoT là g
 ### Câu 42
 MQTT được thiết kế dựa trên mô hình truyền thông nào?
 
-- [x] <span style="color: red;">**A. Publish/Subscribe**</span>
-- [ ] B. Token Ring nội bộ
-- [ ] C. Polling theo chu kỳ
-- [ ] D. Request/Response
+- [x] <span style="color: red;">**A. Xuất bản - Đăng ký (Publish/Subscribe)**</span>
+- [ ] B. Mạng vòng chuyển thẻ (Token Ring)
+- [ ] C. Hỏi thăm tuần tự (Periodic Polling)
+- [ ] D. Yêu cầu - Phản hồi (Client/Server)
 
 ---
 
@@ -456,20 +456,20 @@ LwM2M là chữ viết tắt của giao thức quản trị thiết bị nào?
 ### Câu 46
 Mô hình kiến trúc của CoAP hoạt động theo nguyên lý nào?
 
-- [ ] A. Mạng lưới Mesh nhiều chặng
-- [x] <span style="color: red;">**B. Client/Server tương tự HTTP**</span>
-- [ ] C. Peer-to-peer phi tập trung
-- [ ] D. Publish/Subscribe qua Broker
+- [ ] A. Mạng lưới đa chặng (Mesh Network)
+- [x] <span style="color: red;">**B. Yêu cầu - Phản hồi (Client/Server)**</span>
+- [ ] C. Ngang hàng phân tán (Peer-to-Peer)
+- [ ] D. Xuất bản - Đăng ký (Publish/Subscribe)
 
 ---
 
 ### Câu 47
 Tính năng đảm bảo tin nhắn không bị mất và chỉ đến đích 1 lần trong MQTT thuộc về cơ chế nào?
 
-- [x] <span style="color: red;">**A. Quality of Service mức 2**</span>
-- [ ] B. Last Will and Testament
-- [ ] C. Retained Message trên Broker
-- [ ] D. Keep-Alive với PINGREQ
+- [x] <span style="color: red;">**A. Quality of Service (QoS mức 2)**</span>
+- [ ] B. Last Will and Testament (LWT)
+- [ ] C. Retained Message (Tin nhắn lưu giữ)
+- [ ] D. Keep-Alive Heartbeat (PingREQ)
 
 ---
 
@@ -486,10 +486,10 @@ LwM2M cung cấp tính năng "Quá trình Bootstrapping" nhằm mục đích gì
 ### Câu 49
 Ngữ nghĩa hoạt động (Semantics) của CoAP mượn lại cấu trúc của giao thức nào?
 
-- [ ] A. Truy vấn bảng SQL chuẩn
-- [x] <span style="color: red;">**B. Mô hình RESTful của HTTP**</span>
-- [ ] C. Bản tin quản trị SNMP
-- [ ] D. Thủ tục gọi từ xa XML-RPC
+- [ ] A. Truy vấn SQL (SELECT, INSERT, UPDATE, DELETE)
+- [x] <span style="color: red;">**B. RESTful của HTTP (GET, POST, PUT, DELETE)**</span>
+- [ ] C. Quản trị SNMP (GET, SET, TRAP, RESPONSE)
+- [ ] D. Giao thức SMTP (HELO, MAIL, RCPT, DATA)
 
 ---
 
@@ -506,10 +506,10 @@ Giao thức nào ưu việt hơn nếu mạng IoT gặp hiện tượng mất k�
 ### Câu 51
 LwM2M sử dụng cấu trúc Mô hình Tài nguyên phân cấp dựa trên những yếu tố nào?
 
-- [ ] A. Cluster, Node, Attribute
-- [x] <span style="color: red;">**B. Object, Instance, Resource**</span>
-- [ ] C. Service, Method, Parameter
-- [ ] D. Topic, Payload, Header
+- [ ] A. Cluster, Node, Attribute (Cụm thiết bị, Nút mạng, Thuộc tính)
+- [x] <span style="color: red;">**B. Object, Instance, Resource (Đối tượng, Phiên bản, Tài nguyên)**</span>
+- [ ] C. Class, Method, Property (Lớp đối tượng, Phương thức, Biến số)
+- [ ] D. Broker, Topic, Payload (Máy chủ, Chủ đề, Tải trọng dữ liệu)
 
 ---
 
@@ -526,10 +526,10 @@ Chế độ Queue Mode trong giao thức LwM2M có chức năng kỹ thuật gì
 ### Câu 53
 Cơ chế Block-Wise Transfers của CoAP giúp tránh được hiện tượng gì trên mạng IP?
 
-- [x] <span style="color: red;">**A. Phân mảnh gói tin IP khi tải vượt quá kích thước MTU**</span>
-- [ ] B. Trùng lặp địa chỉ vật lý MAC giữa các nút lân cận
-- [ ] C. Nghẽn bảng định tuyến do tấn công ngập gói đồng bộ
-- [ ] D. Vòng lặp chuyển tiếp gói tin giữa hai bộ định tuyến biên
+- [x] <span style="color: red;">**A. Phân mảnh gói tin (fragmentation) khi vượt 1500 bytes (MTU)**</span>
+- [ ] B. Xung đột địa chỉ vật lý (MAC collision) trong mạng LAN (ARP)
+- [ ] C. Tràn bảng định tuyến (routing overflow) tại cổng biên (NAT)
+- [ ] D. Vòng lặp gói tin (routing loop) giữa hai nút mạng lưới (TTL)
 
 ---
 
@@ -676,10 +676,10 @@ Hàm băm Ascon-Hash256 của tiêu chuẩn NIST SP 800-232 giúp bảo mật Io
 ### Câu 68
 Việc áp dụng Vi phân đoạn (micro-segmentation) trong Kiến trúc Zero Trust chủ yếu để triệt tiêu hình thức tấn công nào?
 
-- [ ] A. Tấn công từ chối dịch vụ phân tán nhắm vào máy chủ Broker trung tâm
-- [x] <span style="color: red;">**B. Lây nhiễm mã độc qua di chuyển ngang trong lưu lượng mạng nội bộ**</span>
-- [ ] C. Chèn mã truy vấn SQL trái phép qua giao diện cấu hình quản trị web
-- [ ] D. Giả mạo thư điện tử lừa đảo đánh cắp mật khẩu quản trị viên hệ thống
+- [ ] A. Tấn công từ chối dịch vụ phân tán (DDoS) nhắm vào Broker trung tâm
+- [x] <span style="color: red;">**B. Lây nhiễm mã độc qua di chuyển ngang (lateral movement) nội bộ**</span>
+- [ ] C. Chèn mã truy vấn cơ sở dữ liệu (SQL Injection) trên giao diện web
+- [ ] D. Giả mạo thư điện tử lừa đảo (Email Phishing) đánh cắp mật khẩu
 
 ---
 
@@ -786,20 +786,20 @@ Giao thức Matter chạy trên nền tảng địa chỉ mạng nào?
 ### Câu 79
 Z-Wave Long Range (LR) đã loại bỏ kiến trúc mạng lưới (Mesh) để chuyển sang dùng cấu trúc mạng gì nhằm đạt khoảng cách kết nối xa?
 
-- [ ] A. Mạng vòng (Token Ring)
-- [x] <span style="color: red;">**B. Mạng hình sao (Star)**</span>
-- [ ] C. Mạng cây (Tree)
-- [ ] D. Ngang hàng (P2P)
+- [ ] A. Mạng vòng (Token Ring Topology)
+- [x] <span style="color: red;">**B. Mạng hình sao (Star Topology)**</span>
+- [ ] C. Mạng cây (Tree Topology)
+- [ ] D. Ngang hàng (Peer-to-Peer Topology)
 
 ---
 
 ### Câu 80
 Tại sao mạng Zigbee dễ bị mất tính ổn định tại các môi trường căn hộ chung cư đông đúc?
 
-- [x] <span style="color: red;">**A. Nhiễu đồng kênh 2.4 GHz do dùng chung với nhiều router Wi-Fi**</span>
-- [ ] B. Nút định tuyến dùng pin luôn có công suất phát yếu hơn cảm biến
-- [ ] C. Bước sóng quá dài nên bị suy hao mạnh khi đi qua cửa gỗ mỏng
-- [ ] D. Chồng lấn băng tần trực tiếp với thiết bị nhà thông minh Z-Wave
+- [x] <span style="color: red;">**A. Nhiễu sóng kênh (co-channel interference) do trùng băng tần 2.4 GHz**</span>
+- [ ] B. Suy hao năng lượng (power attenuation) do nút dùng pin yếu hơn Wi-Fi
+- [ ] C. Pha-đinh đa đường (multipath fading) do sóng thấp không xuyên cửa gỗ
+- [ ] D. Chồng lấn phổ tần (spectrum overlap) trực tiếp với thiết bị Z-Wave
 
 ---
 
@@ -826,20 +826,20 @@ Giao thức Thread được thiết kế chuyên biệt để hoạt động d�
 ### Câu 83
 Để tham gia vào mạng nội bộ của Matter (Fabric), một thiết bị bắt buộc phải xuất trình loại chứng chỉ bảo mật nào?
 
-- [x] <span style="color: red;">**A. Chứng chỉ xác thực thiết bị DAC**</span>
-- [ ] B. Mã thông báo phiên truy cập JWT
-- [ ] C. Chứng thư định danh cục bộ LDevID
-- [ ] D. Khóa trao đổi thư điện tử PGP
+- [x] <span style="color: red;">**A. Chứng chỉ Xác thực Thiết bị (DAC - Device Attestation Certificate)**</span>
+- [ ] B. Mã thông báo truy cập web (JWT - JSON Web Token Authentication)
+- [ ] C. Chứng thư định danh cục bộ (LDevID - Local Device Identifier)
+- [ ] D. Khóa mã hóa thư điện tử (PGP - Pretty Good Privacy Keypair)
 
 ---
 
 ### Câu 84
 Trong kiến trúc bảo mật của Matter, Sổ cái Tuân thủ Phân tán (DCL) đóng vai trò gì?
 
-- [x] <span style="color: red;">**A. Ghi nhận chuỗi chứng chỉ của các tổ chức PAA hợp lệ toàn cầu**</span>
-- [ ] B. Lưu trữ tập trung dữ liệu đo nhiệt độ từ các cảm biến gia đình
-- [ ] C. Theo dõi nhật ký các đợt tấn công từ chối dịch vụ trên mạng LAN
-- [ ] D. Đồng bộ mật khẩu mạng Wi-Fi giữa các thiết bị trong cùng Fabric
+- [x] <span style="color: red;">**A. Ghi nhận chuỗi chứng chỉ Tổ chức Chứng nhận (PAA) hợp lệ toàn cầu**</span>
+- [ ] B. Lưu trữ tập trung dữ liệu chuỗi thời gian (TSDB) của cảm biến nhà
+- [ ] C. Ghi nhật ký cảnh báo tấn công từ chối dịch vụ (IDS/DDoS) trong LAN
+- [ ] D. Đồng bộ mật khẩu Wi-Fi và khóa tạm cục bộ (CA/LDevID) trong Fabric
 
 ---
 
@@ -896,10 +896,10 @@ Tổ chức FDA ban hành quy định an ninh mạng nghiêm ngặt cho thiết 
 ### Câu 90
 WBAN trong kiến trúc truyền thông IoMT mang nghĩa là gì?
 
-- [ ] A. Wired Base Area Network
-- [ ] B. Web-Based Application Network
-- [x] <span style="color: red;">**C. Wireless Body Area Network**</span>
-- [ ] D. Wide Broadband Area Network
+- [ ] A. Wired Base Area Network (Mạng có dây tại trạm cơ sở)
+- [ ] B. Web-Based Application Network (Mạng ứng dụng nền web)
+- [x] <span style="color: red;">**C. Wireless Body Area Network (Mạng không dây trên cơ thể)**</span>
+- [ ] D. Wide Broadband Area Network (Mạng băng thông rộng diện rộng)
 
 ---
 
@@ -916,10 +916,10 @@ Tiêu chuẩn quốc tế nào được thiết kế đặc thù cho việc liê
 ### Câu 92
 Theo hướng dẫn an ninh mạng mới của FDA, tiêu chí đánh giá rủi ro hiện nay tập trung vào yếu tố nào thay vì xác suất xảy ra lỗi (probability)?
 
-- [ ] A. Chi phí sản xuất và vận hành phần cứng
-- [ ] B. Tần suất phát hành bản cập nhật firmware
-- [ ] C. Mức tiêu thụ bộ nhớ của hệ điều hành nhúng
-- [x] <span style="color: red;">**D. Khả năng bị khai thác của lỗ hổng bảo mật**</span>
+- [ ] A. Dung lượng bộ nhớ khả dụng (memory footprint) trên chip
+- [ ] B. Tần suất phát hành bản vá lỗi (patch frequency) mỗi năm
+- [ ] C. Xác suất lỗi phần cứng tự nhiên (hardware probability)
+- [x] <span style="color: red;">**D. Khả năng có thể bị khai thác (exploitability) của lỗ hổng**</span>
 
 ---
 
@@ -936,70 +936,70 @@ Mạng WBAN được thiết kế với ưu tiên đặc thù nào nhằm bảo 
 ### Câu 94
 Quy định của FDA yêu cầu các nhà sản xuất IoMT nộp kèm tài liệu gì định dạng máy-đọc-được (machine-readable) cho từng hồ sơ cấp phép?
 
-- [ ] A. Sơ đồ nguyên lý mạch in phần cứng
-- [ ] B. Báo cáo thử nghiệm tương thích điện từ
-- [ ] C. Danh sách nhà cung cấp linh kiện điện tử
-- [x] <span style="color: red;">**D. Bảng kê thành phần phần mềm SBOM**</span>
+- [ ] A. Sơ đồ nguyên lý bo mạch (PCB - Printed Circuit Board Layout)
+- [ ] B. Báo cáo tương thích điện từ (EMC - Electromagnetic Compliance)
+- [ ] C. Danh mục vật tư linh kiện (BOM - Hardware Bill of Materials)
+- [x] <span style="color: red;">**D. Bảng kê Khí cụ Phần mềm (SBOM - Software Bill of Materials)**</span>
 
 ---
 
 ### Câu 95
 Việc không tuân thủ hướng dẫn an ninh mạng cho thiết bị y tế của FDA bị xem là gì dưới Đạo luật FD&C (Section 301)?
 
-- [x] <span style="color: red;">**A. Hành vi bị cấm theo luật**</span>
-- [ ] B. Lỗi kỹ thuật cần bảo hành
-- [ ] C. Vi phạm khuyến cáo nhẹ
-- [ ] D. Thiếu sót thủ tục nội bộ
+- [x] <span style="color: red;">**A. Hành vi bị cấm (prohibited act)**</span>
+- [ ] B. Lỗi cần bảo hành (warranty defect)
+- [ ] C. Cảnh cáo nhẹ (minor advisory)
+- [ ] D. Khuyến nghị kỹ thuật (best practice)
 
 ---
 
 ### Câu 96
 Hướng dẫn an ninh mạng của FDA (hiệu lực từ 29/3/2023) bắt buộc các nhà phát triển thiết bị y tế phải nhúng bảo mật vào quy trình nào của doanh nghiệp?
 
-- [ ] A. Hệ thống quản trị nhân sự HRMS
-- [ ] B. Quy trình tiếp thị sản phẩm số
-- [ ] C. Hệ thống kho vận linh kiện rời
-- [x] <span style="color: red;">**D. Hệ thống quản lý chất lượng QMS**</span>
+- [ ] A. Hệ thống Quản trị Nhân sự (HRMS - Human Resource Management)
+- [ ] B. Hệ thống Quan hệ Khách hàng (CRM - Customer Relationship System)
+- [ ] C. Hệ thống Quản lý Kho vận (WMS - Warehouse Management System)
+- [x] <span style="color: red;">**D. Hệ thống Quản lý Chất lượng (QMS - Quality Management System)**</span>
 
 ---
 
 ### Câu 97
 Công nghệ nào có thể được tích hợp với WBAN để cho phép quản trị tài nguyên mạng linh hoạt và cấu hình linh động các cảm biến y tế?
 
-- [ ] A. Sổ cái phân tán Blockchain
-- [ ] B. Điện toán lượng tử phân tầng
-- [x] <span style="color: red;">**C. Mạng định nghĩa phần mềm SDN**</span>
-- [ ] D. Công nghệ thực tế ảo VR
+- [ ] A. Sổ cái phân tán chuỗi khối (DLT - Distributed Ledger Technology)
+- [ ] B. Điện toán biên thời gian thực (MEC - Multi-access Edge Computing)
+- [x] <span style="color: red;">**C. Mạng định nghĩa bằng phần mềm (SDN - Software Defined Networking)**</span>
+- [ ] D. Thực tế ảo mở rộng (XR - Extended Reality Visualization)
 
 ---
 
 ### Câu 98
 Để xử lý các rủi ro dài hạn ở môi trường y tế, chương trình bảo mật nào phải được triển khai xuyên suốt vòng đời sản phẩm IoMT?
 
-- [x] <span style="color: red;">**A. Phối hợp tiết lộ lỗ hổng CVD**</span>
-- [ ] B. Chương trình thưởng lỗi ẩn danh
-- [ ] C. Kiểm thử xâm nhập một lần xuất xưởng
-- [ ] D. Ký hợp đồng bảo hiểm rủi ro mạng
+- [x] <span style="color: red;">**A. Phối hợp tiết lộ lỗ hổng (CVD - Coordinated Vulnerability Disclosure)**</span>
+- [ ] B. Chương trình thưởng tìm lỗi (VDP - Public Bug Bounty Program)
+- [ ] C. Đánh giá an ninh định kỳ (VAPT - Vulnerability Penetration Test)
+- [ ] D. Quản lý rủi ro bảo hiểm mạng (CRI - Cyber Risk Insurance Plan)
 
 ---
 
 ### Câu 99
 Trong thiết kế WBAN (IEEE 802.15.6), ngoài tính năng tiêu thụ năng lượng thấp, giao thức lớp MAC phải xử lý ưu tiên gì?
 
-- [ ] A. Duy trì kết nối địa chỉ IPv4 liên tục trên mọi cảm biến
-- [x] <span style="color: red;">**B. Phân bổ QoS ưu tiên luồng dữ liệu sinh tồn khẩn cấp**</span>
-- [ ] C. Định tuyến lưới đa chặng xuyên qua hàng trăm nút mạng
-- [ ] D. Hỗ trợ truyền tải luồng video phẫu thuật độ nét 4K
+- [ ] A. Duy trì kết nối địa chỉ liên tục (Persistent IPv4) trên mọi nút
+- [x] <span style="color: red;">**B. Phân bổ QoS ưu tiên luồng sinh tồn khẩn cấp (Emergency traffic)**</span>
+- [ ] C. Định tuyến lưới đa chặng (Multi-hop Mesh routing) qua 100 nút
+- [ ] D. Hỗ trợ truyền luồng video phẫu thuật 4K (4K Video streaming)
 
 ---
 
 ### Câu 100
 Sự thay đổi triết lý bảo mật của FDA ("mọi lỗ hổng đã được biết đến chắc chắn sẽ bị tấn công") đòi hỏi các thiết bị IoMT phải coi trọng tính năng nào nhất từ cấp thiết kế hệ thống?
 
-- [ ] A. Tối ưu giá thành sản xuất và giảm linh kiện phần cứng
-- [x] <span style="color: red;">**B. Bảo mật từ thiết kế và giám sát hậu mãi chủ động**</span>
-- [ ] C. Đẩy toàn bộ logic xử lý thô lên máy chủ đám mây ngoài
-- [ ] D. Tắt hoàn toàn cơ chế cập nhật từ xa sau khi bán hàng
+- [ ] A. Cost-by-design (Tối ưu giá thành) và rút gọn kiểm thử (fast release cycle)
+- [x] <span style="color: red;">**B. Secure-by-design (Bảo mật từ thiết kế) và giám sát hậu mãi (postmarket surveillance)**</span>
+- [ ] C. Cloud-first (Xử lý tập trung đám mây) và nhật ký mở (open telemetry log)
+- [ ] D. Frozen firmware (Đóng cứng phần mềm) và tắt cập nhật (disabled OTA update)
 
 ---
 
@@ -1056,10 +1056,10 @@ Cấu trúc dữ liệu chuỗi (Payload) được ThingsBoard yêu cầu để 
 ### Câu 106
 Quản trị viên sử dụng thông tin bảo mật nào do ThingsBoard cấp để thiết bị (ESP32) chứng thực khi kết nối MQTT?
 
-- [ ] A. Mã PIN ghép nối Bluetooth
-- [ ] B. Mật khẩu điểm phát Wi-Fi
-- [x] <span style="color: red;">**C. Mã định danh Access Token**</span>
-- [ ] D. Địa chỉ vật lý MAC thiết bị
+- [ ] A. PIN Code (Mã ghép nối ngắn hạn)
+- [ ] B. Wi-Fi PSK (Mật khẩu mạng cục bộ)
+- [x] <span style="color: red;">**C. Access Token (Định danh bảo mật)**</span>
+- [ ] D. MAC Address (Địa chỉ phần cứng)
 
 ---
 
@@ -1106,20 +1106,20 @@ ESP32 đẩy chuỗi JSON chứa nhiệt độ/độ ẩm lên máy chủ thông
 ### Câu 111
 Nền tảng ThingsBoard cung cấp tính năng gì để thiết lập các hành động tự động (như gửi Email khi nhiệt độ vượt $35^\circ C$)?
 
-- [ ] A. Tường lửa Device Firewall
-- [ ] B. Truy vấn SQL trực tiếp
-- [ ] C. Huấn luyện AutoML nội bộ
-- [x] <span style="color: red;">**D. Xử lý logic Rule Engine**</span>
+- [ ] A. Tường lửa mạng (Device Firewall)
+- [ ] B. Truy vấn bảng (SQL Query Engine)
+- [ ] C. Học máy tự động (AutoML Engine)
+- [x] <span style="color: red;">**D. Xử lý Logic (Rule Engine)**</span>
 
 ---
 
 ### Câu 112
 Khi sử dụng thư viện `PubSubClient.h` trên ESP32, tiến trình xác thực (Authentication) diễn ra ở bước gửi gói tin MQTT nào lên máy chủ?
 
-- [ ] A. Gói tin SUBSCRIBE kèm bộ lọc chủ đề
-- [ ] B. Gói tin PUBLISH đầu tiên mang dữ liệu
-- [x] <span style="color: red;">**C. Gói tin CONNECT kèm mã Access Token**</span>
-- [ ] D. Gói tin PINGREQ duy trì phiên kết nối
+- [ ] A. Gói tin SUBSCRIBE (kèm bộ lọc chủ đề ở trường Topic)
+- [ ] B. Gói tin PUBLISH (kèm định danh máy ở trường Payload)
+- [x] <span style="color: red;">**C. Gói tin CONNECT (kèm Access Token ở trường Username)**</span>
+- [ ] D. Gói tin PINGREQ (kèm khóa phiên tạm ở trường Header)
 
 ---
 

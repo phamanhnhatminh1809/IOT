@@ -146,11 +146,13 @@ function loadQuestionsFromFile(filePath, options = {}) {
     options.bankId ||
     (baseName.includes('mac dinh nang cao')
       ? 'basic-enhanced'
-      : baseName.includes('nang cao')
-        ? 'advanced'
-        : baseName.includes('liem')
-          ? 'liem'
-          : 'basic');
+      : baseName.includes('liem nang cao')
+        ? 'liem-enhanced'
+        : baseName.includes('nang cao')
+          ? 'advanced'
+          : baseName.includes('liem')
+            ? 'liem'
+            : 'basic');
   const { groups, questionToGroup } = buildQuestionGroups(questions, bankId);
 
   for (const q of questions) {
